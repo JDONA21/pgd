@@ -1,4 +1,5 @@
-import { phoneHref, business } from '../../data/siteData.js';
+import { phoneHref, business } from '../../../data/siteData.js';
+import './MilitaryDiscount.css';
 
 export default function MilitaryDiscount() {
   return (

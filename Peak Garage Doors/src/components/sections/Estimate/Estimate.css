@@ -1,0 +1,22 @@
+/* Estimate: contact details and the free estimate form. */
+.contact-list { display: flex; flex-direction: column; gap: 10px; font-size: 17px; margin-top: 20px; }
+.call-or-text { white-space: nowrap; }
+.call-or-text a { display: inline !important; min-height: 0 !important; padding: 10px 0; }
+.form-box { background: var(--gray); border-radius: 12px; padding: 36px; }
+.form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; }
+.form-grid label { display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 15px; }
+.form-grid input, .form-grid select, .form-grid textarea { padding: 14px; border: 1px solid var(--border); border-radius: 6px; background: #fff; font-weight: 400; }
+.form-grid input:focus, .form-grid select:focus, .form-grid textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
+.form-grid textarea { resize: vertical; }
+.full { grid-column: 1 / -1; }
+.thanks { text-align: center; padding: 40px 0; }
+.thanks h3 { font-size: 26px; margin-bottom: 12px; }
+.thanks p { color: var(--muted); }
+
+@media (max-width: 640px) {
+  .contact-list a { min-height: 44px; display: flex; align-items: center; }
+  .contact-list { gap: 2px; }
+  .form-box { padding: 22px; }
+  .form-grid { gap: 14px; }
+  .form-grid input, .form-grid select, .form-grid textarea { font-size: 16px; } /* stops iPhone zooming in */
+}

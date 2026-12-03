@@ -1,4 +1,5 @@
-import { services, fleetService } from '../../data/siteData.js';
+import { services, fleetService } from '../../../data/siteData.js';
+import './Services.css';
 
 export default function Services() {
   return (

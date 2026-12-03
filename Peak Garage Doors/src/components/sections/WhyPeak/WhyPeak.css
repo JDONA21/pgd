@@ -1,0 +1,9 @@
+/* Why Peak: family story and the four reasons. */
+.reasons { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 28px; }
+.reason { border-top: 3px solid var(--accent); padding-top: 18px; display: flex; flex-direction: column; gap: 8px; }
+.reason h3 { font-size: 19px; }
+.reason p { color: var(--muted); line-height: 1.6; }
+
+@media (max-width: 640px) {
+  .reasons { gap: 22px; }
+}

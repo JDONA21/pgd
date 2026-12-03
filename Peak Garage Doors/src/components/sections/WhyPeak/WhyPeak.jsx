@@ -1,4 +1,5 @@
-import { business, reasons } from '../../data/siteData.js';
+import { business, reasons } from '../../../data/siteData.js';
+import './WhyPeak.css';
 
 export default function WhyPeak() {
   return (

@@ -1,4 +1,5 @@
-import { team, toTel, toSms } from '../../data/siteData.js';
+import { team, toTel, toSms } from '../../../data/siteData.js';
+import './Team.css';
 
 const initials = (name) =>
   name
