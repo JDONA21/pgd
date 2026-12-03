@@ -33,7 +33,7 @@ export default function Header() {
       </div>
       <div className="container header-inner">
         <a href="#top" className="logo" onClick={close} aria-label={`${business.name} home`}>
-          <img src="/logo-dark.png" alt="Peak Garage Doors" className="header-logo" />
+          <img src="/logo-dark.webp" alt="Peak Garage Doors" className="header-logo" width="198" height="84" fetchPriority="high" />
         </a>
 
         <button
