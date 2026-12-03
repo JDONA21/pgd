@@ -1,24 +1,35 @@
 import { useState } from 'react';
 import { business, phoneHref, smsHref } from '../../../data/business.js';
 import { serviceOptions } from '../../../data/services.js';
+import { submitEstimate } from '../../../services/estimates.js';
 import './Estimate.css';
 
-const emptyForm = { name: '', phone: '', email: '', service: serviceOptions[0], message: '' };
+// `company` is a honeypot: hidden from people, but bots fill it in.
+const emptyForm = { name: '', phone: '', email: '', service: serviceOptions[0], message: '', company: '' };
 
 export default function Estimate() {
   const [form, setForm] = useState(emptyForm);
-  const [sent, setSent] = useState(false);
+  const [status, setStatus] = useState('idle'); // idle | sending | sent | error
+  const [error, setError] = useState('');
 
   const update = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    // TODO: send `form` somewhere so you actually receive it,
-    // e.g. fetch('https://formspree.io/f/YOUR_ID', { method: 'POST', body: JSON.stringify(form), headers: { 'Content-Type': 'application/json', Accept: 'application/json' } })
-    console.log('Estimate request:', form);
-    setSent(true);
-    setForm(emptyForm);
+    setStatus('sending');
+    setError('');
+    try {
+      await submitEstimate(form);
+      setStatus('sent');
+      setForm(emptyForm);
+    } catch (err) {
+      // Keep what they typed so they can try again, and show the phone number.
+      setError(err.message);
+      setStatus('error');
+    }
   };
+
+  const sending = status === 'sending';
 
   return (
     <section id="estimate" className="section">
@@ -44,13 +55,19 @@ export default function Estimate() {
         </div>
 
         <div className="form-box">
-          {sent ? (
+          {status === 'sent' ? (
             <div className="thanks" role="status">
               <h3>Thanks, we got it!</h3>
               <p>We'll be in touch soon. Need help right now? Call {business.phone}.</p>
             </div>
           ) : (
             <form className="form-grid" onSubmit={handleSubmit}>
+              <div className="hp" aria-hidden="true">
+                <label>
+                  Company
+                  <input name="company" type="text" tabIndex={-1} autoComplete="off" value={form.company} onChange={update} />
+                </label>
+              </div>
               <label>
                 Name
                 <input name="name" type="text" required autoComplete="name" value={form.name} onChange={update} />
@@ -75,7 +92,15 @@ export default function Estimate() {
                 What's going on?
                 <textarea name="message" rows="4" value={form.message} onChange={update} />
               </label>
-              <button type="submit" className="btn btn-primary btn-lg full">Request My Estimate</button>
+              {status === 'error' && (
+                <div className="form-error full" role="alert">
+                  <strong>{error}</strong> Please call or text{' '}
+                  <a href={phoneHref}>{business.phone}</a> and we'll take care of you.
+                </div>
+              )}
+              <button type="submit" className="btn btn-primary btn-lg full" disabled={sending}>
+                {sending ? 'Sending...' : 'Request My Estimate'}
+              </button>
             </form>
           )}
         </div>
