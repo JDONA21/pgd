@@ -1,0 +1,72 @@
+/* Gallery: "Our Work" photo grid, before/after sliders and the full-screen viewer. */
+.gallery .section-title { margin-bottom: 12px; }
+.gallery-intro { color: var(--on-dark); font-size: 17px; line-height: 1.6; max-width: 620px; margin-bottom: 28px; }
+
+/* Filter buttons */
+.gallery-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 28px; }
+.gallery-filter { font: inherit; font-size: 15px; font-weight: 600; color: #fff; background: var(--navy-2); border: 1.5px solid var(--navy-line); border-radius: 999px; padding: 9px 16px; cursor: pointer; transition: background .15s, border-color .15s; }
+.gallery-filter:hover { border-color: var(--accent-light); }
+.gallery-filter.active { background: var(--accent); border-color: var(--accent); }
+.gallery-filter-count { opacity: .7; font-weight: 500; margin-left: 2px; }
+
+/* Grid */
+.gallery-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; }
+.gallery-card { background: var(--navy-2); border: 1px solid var(--navy-line); border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column; }
+@media (min-width: 720px) {
+  .gallery-card.wide { grid-column: span 2; }
+}
+.gallery-media { position: relative; display: block; aspect-ratio: 4 / 3; overflow: hidden; background: var(--navy-line); }
+.gallery-open { border: 0; padding: 0; width: 100%; cursor: zoom-in; }
+.gallery-open img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .35s ease; }
+.gallery-open:hover img { transform: scale(1.04); }
+.gallery-open:focus-visible { outline: 3px solid var(--accent-light); outline-offset: -3px; }
+.gallery-expand { position: absolute; top: 10px; right: 10px; z-index: 4; width: 36px; height: 36px; border: 0; border-radius: 50%; background: rgba(0,0,0,.55); color: #fff; display: grid; place-items: center; cursor: pointer; }
+.gallery-meta { padding: 12px 16px 16px; }
+.gallery-badge { font-size: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--accent-light); }
+.gallery-meta h3 { margin-top: 4px; font-size: 17px; line-height: 1.3; color: #fff; }
+
+.gallery-cta { margin-top: 40px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px 20px; text-align: center; }
+.gallery-cta p { font-size: 18px; font-weight: 600; }
+
+/* Before/after slider */
+.ba { position: relative; width: 100%; height: 100%; user-select: none; }
+.ba-large { width: min(92vw, 1200px); height: auto; aspect-ratio: 4 / 3; max-height: 78vh; }
+.ba-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+.ba-divider { position: absolute; top: 0; bottom: 0; width: 3px; margin-left: -1.5px; background: #fff; box-shadow: 0 0 6px rgba(0,0,0,.4); pointer-events: none; z-index: 2; }
+.ba-handle { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 40px; height: 40px; border-radius: 50%; background: #fff; color: var(--navy); display: grid; place-items: center; box-shadow: 0 2px 8px rgba(0,0,0,.35); }
+.ba-tag { position: absolute; bottom: 10px; z-index: 2; padding: 4px 10px; border-radius: 4px; background: rgba(0,0,0,.6); color: #fff; font-size: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; pointer-events: none; }
+.ba-tag-before { left: 10px; }
+.ba-tag-after { right: 10px; }
+/* The real (invisible) slider covers the photo so you can drag anywhere on it */
+.ba-range { position: absolute; inset: 0; z-index: 3; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; appearance: none; touch-action: pan-y; }
+.ba:has(.ba-range:focus-visible) .ba-handle { outline: 3px solid var(--accent-light); }
+
+/* Full-screen viewer */
+.lightbox { position: fixed; inset: 0; z-index: 1000; background: rgba(10,19,32,.94); display: flex; align-items: center; justify-content: center; padding: 20px; }
+.lightbox-figure { margin: 0; display: flex; flex-direction: column; align-items: center; }
+.lightbox-img { max-width: min(92vw, 1400px); max-height: 78vh; border-radius: 8px; display: block; }
+.lightbox .ba { border-radius: 8px; overflow: hidden; }
+.lightbox-caption { margin-top: 12px; color: var(--on-dark); text-align: center; display: flex; flex-direction: column; gap: 4px; max-width: 640px; }
+.lightbox-caption strong { color: #fff; font-size: 17px; }
+.lightbox-count { font-size: 13px; opacity: .7; }
+.lightbox-btn { position: absolute; z-index: 5; width: 46px; height: 46px; border: 0; border-radius: 50%; background: rgba(255,255,255,.12); color: #fff; display: grid; place-items: center; cursor: pointer; }
+.lightbox-btn:hover { background: rgba(255,255,255,.25); }
+.lightbox-close { top: 16px; right: 16px; }
+.lightbox-prev, .lightbox-next { top: 50%; transform: translateY(-50%); }
+.lightbox-prev { left: 12px; }
+.lightbox-next { right: 12px; }
+
+@media (max-width: 640px) {
+  .gallery-intro { font-size: 16px; margin-bottom: 20px; }
+  .gallery-filters { gap: 6px; margin-bottom: 20px; }
+  .gallery-filter { font-size: 14px; padding: 8px 13px; }
+  .gallery-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .gallery-card.wide { grid-column: span 2; }
+  .gallery-meta { padding: 8px 10px 10px; }
+  .gallery-badge { font-size: 10px; }
+  .gallery-meta h3 { font-size: 14px; }
+  .gallery-cta { margin-top: 28px; }
+  .gallery-cta .btn { width: 100%; }
+  /* Arrows move to the bottom so they don't cover the photo */
+  .lightbox-prev, .lightbox-next { top: auto; bottom: 16px; transform: none; }
+}
