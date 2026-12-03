@@ -1,4 +1,5 @@
-// Photos for the "Our Work" gallery.
+// Photos for the "Our Work" page.
+// `featured: true` photos also show in the preview on the home page (keep it to 3).
 // Images live in public/gallery/. Each photo has a large version (name.webp)
 // and a small one for the grid (name-thumb.webp).
 // To add a photo: drop both files in public/gallery/ and add a line below.
@@ -8,12 +9,14 @@ export const galleryFilters = [
   { id: 'before-after', label: 'Before & After' },
   { id: 'install', label: 'Installs' },
   { id: 'new-construction', label: 'New Construction' },
+  { id: 'commercial', label: 'Commercial' },
 ];
 
 export const categoryLabels = {
   'before-after': 'Before & After',
   install: 'Install',
   'new-construction': 'New Construction',
+  commercial: 'Commercial',
 };
 
 export const galleryItems = [
@@ -21,6 +24,7 @@ export const galleryItems = [
   {
     id: 'ba-black-modern',
     category: 'before-after',
+    featured: true,
     title: 'Raised panel to black modern',
     caption: 'Cream raised-panel doors replaced with black modern doors and offset windows.',
     before: 'ba-black-modern-before',
@@ -67,17 +71,22 @@ export const galleryItems = [
   { id: 'i-tan-windows', category: 'install', image: 'install-tan-windows', title: 'Tan raised panel with windows' },
 
   // New construction
-  { id: 'n-glass-pair', category: 'new-construction', image: 'newc-full-view-glass-pair', title: 'Black full-view glass doors' },
+  { id: 'n-glass-pair', category: 'new-construction', image: 'newc-full-view-glass-pair', title: 'Black full-view glass doors', featured: true },
   { id: 'n-glass-install', category: 'new-construction', image: 'newc-glass-door-install', title: 'Full-view glass door going in' },
   { id: 'n-stucco-pair', category: 'new-construction', image: 'newc-stucco-modern-pair', title: 'White modern doors with offset glass' },
   { id: 'n-pole-barn', category: 'new-construction', image: 'newc-pole-barn-woodgrain', title: 'Wood-grain doors on a pole barn' },
-  { id: 'n-commercial', category: 'new-construction', image: 'newc-commercial-shop-door', title: 'Commercial door for a metal shop' },
   { id: 'n-white-offset', category: 'new-construction', image: 'newc-white-modern-offset', title: 'White modern door with offset windows' },
   { id: 'n-osb-flush', category: 'new-construction', image: 'newc-osb-white-flush', title: 'White flush modern door' },
   { id: 'n-wrapped', category: 'new-construction', image: 'newc-wrapped-white-raised', title: 'White raised-panel door' },
   { id: 'n-osb-raised', category: 'new-construction', image: 'newc-osb-white-raised', title: 'White raised-panel door' },
   { id: 'n-roll-up', category: 'new-construction', image: 'newc-roll-up-door', title: 'Roll-up door' },
+
+  // Commercial
+  { id: 'c-red-shop', category: 'commercial', image: 'commercial-red-shop-woodgrain', title: 'Wood-grain door on a metal shop', featured: true },
+  { id: 'c-metal-shop', category: 'commercial', image: 'newc-commercial-shop-door', title: 'Commercial door for a metal shop' },
 ];
+
+export const featuredItems = galleryItems.filter((item) => item.featured);
 
 export const largeSrc = (name) => `/gallery/${name}.webp`;
 export const thumbSrc = (name) => `/gallery/${name}-thumb.webp`;

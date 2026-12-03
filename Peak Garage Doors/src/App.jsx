@@ -1,36 +1,27 @@
-// Layout: pieces that appear on every page
-import Header from './components/layout/Header/Header.jsx';
-import Footer from './components/layout/Footer/Footer.jsx';
-import MobileCallBar from './components/layout/MobileCallBar/MobileCallBar.jsx';
+import { lazy, Suspense } from 'react';
+import { Route, Routes } from 'react-router';
+import Layout from './components/layout/Layout/Layout.jsx';
+import HomePage from './pages/HomePage.jsx';
+import NotFoundPage from './pages/NotFoundPage.jsx';
 
-// Sections: the blocks of the home page, top to bottom
-import Hero from './components/sections/Hero/Hero.jsx';
-import MilitaryDiscount from './components/sections/MilitaryDiscount/MilitaryDiscount.jsx';
-import Services from './components/sections/Services/Services.jsx';
-import Gallery from './components/sections/Gallery/Gallery.jsx';
-import WhyPeak from './components/sections/WhyPeak/WhyPeak.jsx';
-import Team from './components/sections/Team/Team.jsx';
-import HowItWorks from './components/sections/HowItWorks/HowItWorks.jsx';
-import ServiceArea from './components/sections/ServiceArea/ServiceArea.jsx';
-import Estimate from './components/sections/Estimate/Estimate.jsx';
+// The Our Work page only downloads when someone opens it, so the home page stays fast
+const WorkPage = lazy(() => import('./pages/WorkPage.jsx'));
 
 export default function App() {
   return (
-    <>
-      <Header />
-      <main>
-        <Hero />
-        <MilitaryDiscount />
-        <Services />
-        <Gallery />
-        <WhyPeak />
-        <Team />
-        <HowItWorks />
-        <ServiceArea />
-        <Estimate />
-      </main>
-      <Footer />
-      <MobileCallBar />
-    </>
+    <Routes>
+      <Route element={<Layout />}>
+        <Route index element={<HomePage />} />
+        <Route
+          path="/our-work"
+          element={
+            <Suspense fallback={<div className="section dark" />}>
+              <WorkPage />
+            </Suspense>
+          }
+        />
+        <Route path="*" element={<NotFoundPage />} />
+      </Route>
+    </Routes>
   );
 }
