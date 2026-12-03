@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { business, phoneHref, smsHref } from '../../../data/business.js';
 import { serviceOptions } from '../../../data/services.js';
 import { submitEstimate } from '../../../services/estimates.js';
+import PhotoPicker from './PhotoPicker.jsx';
 import './Estimate.css';
 
 // `company` is a honeypot: hidden from people, but bots fill it in.
@@ -11,6 +12,7 @@ export default function Estimate() {
   const [form, setForm] = useState(emptyForm);
   const [status, setStatus] = useState('idle'); // idle | sending | sent | error
   const [error, setError] = useState('');
+  const [photos, setPhotos] = useState([]);
 
   const update = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
@@ -19,9 +21,11 @@ export default function Estimate() {
     setStatus('sending');
     setError('');
     try {
-      await submitEstimate(form);
+      await submitEstimate({ ...form, photos: photos.map((p) => ({ content: p.content })) });
       setStatus('sent');
       setForm(emptyForm);
+      photos.forEach((p) => URL.revokeObjectURL(p.previewUrl));
+      setPhotos([]);
     } catch (err) {
       // Keep what they typed so they can try again, and show the phone number.
       setError(err.message);
@@ -92,6 +96,7 @@ export default function Estimate() {
                 What's going on?
                 <textarea name="message" rows="4" value={form.message} onChange={update} />
               </label>
+              <PhotoPicker photos={photos} onChange={setPhotos} disabled={sending} />
               {status === 'error' && (
                 <div className="form-error full" role="alert">
                   <strong>{error}</strong> Please call or text{' '}

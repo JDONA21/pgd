@@ -14,6 +14,19 @@
 .form-error a { color: #7F1D1D; font-weight: 600; white-space: nowrap; }
 /* Honeypot field: kept off-screen so people never see it */
 .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+/* Photo picker */
+.photo-picker { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.photo-label { font-weight: 600; font-size: 15px; }
+.photo-label .muted { font-weight: 400; }
+.photo-grid { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+.photo-thumb { position: relative; width: 84px; height: 84px; border-radius: 8px; overflow: hidden; border: 1px solid var(--border); background: #fff; }
+.photo-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.photo-remove { position: absolute; top: 4px; right: 4px; width: 28px; height: 28px; border-radius: 50%; border: 0; background: rgba(15,27,45,.8); color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.photo-remove:hover { background: var(--navy); }
+.photo-add { display: inline-flex; align-items: center; gap: 8px; background: #fff; color: var(--navy); border: 1.5px dashed var(--border); padding: 11px 18px; font-size: 15px; }
+.photo-add:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+.photo-add:disabled { opacity: .6; cursor: default; }
+.photo-error { color: #B91C1C; font-size: 14px; }
 .thanks { text-align: center; padding: 40px 0; }
 .thanks h3 { font-size: 26px; margin-bottom: 12px; }
 .thanks p { color: var(--muted); }
@@ -23,5 +36,7 @@
   .contact-list { gap: 2px; }
   .form-box { padding: 22px; }
   .form-grid { gap: 14px; }
+  .photo-thumb { width: 72px; height: 72px; }
+  .photo-add { width: 100%; justify-content: center; min-height: 48px; }
   .form-grid input, .form-grid select, .form-grid textarea { font-size: 16px; } /* stops iPhone zooming in */
 }

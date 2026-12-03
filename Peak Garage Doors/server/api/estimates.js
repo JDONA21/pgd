@@ -6,7 +6,11 @@
 //   Express: router.post("/", (req, res) => …)  Hono: router.post("/", (c) => …)
 import { Hono } from "hono";
 import requireBody from "#middleware/requireBody";
-import { cleanEstimate, validateEstimate } from "#utils/validateEstimate";
+import {
+  cleanEstimate,
+  validateEstimate,
+  validatePhotos,
+} from "#utils/validateEstimate";
 import { sendEstimateEmail } from "#utils/email";
 import { createEstimate, markEstimateEmailed } from "#db/queries/estimates";
 
@@ -24,6 +28,10 @@ router.post("/", requireBody(["name", "phone", "service"]), async (c) => {
   const error = validateEstimate(estimate);
   if (error) return c.json({ ok: false, error }, 400);
 
+  // Optional photos of the problem, attached to the email.
+  const { photos, error: photoError } = validatePhotos(body.photos);
+  if (photoError) return c.json({ ok: false, error: photoError }, 400);
+
   const createdAt = new Date().toISOString();
   // Express: process.env    Hono on Cloudflare: c.env (secrets and the DB binding)
   const { DB } = c.env;
@@ -39,7 +47,7 @@ router.post("/", requireBody(["name", "phone", "service"]), async (c) => {
   }
 
   // 2. Email it to the business.
-  const emailed = await sendEstimateEmail(c.env, estimate, createdAt);
+  const emailed = await sendEstimateEmail(c.env, estimate, createdAt, photos);
   if (emailed && id !== null) await markEstimateEmailed(DB, id).catch(() => {});
 
   if (!emailed) {
