@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { business, phoneHref, smsHref } from '../../../data/siteData.js';
+import { business, phoneHref, smsHref } from '../../../data/business.js';
 import './Header.css';
 
 const links = [

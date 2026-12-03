@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { business, phoneHref, smsHref, serviceOptions } from '../../../data/siteData.js';
+import { business, phoneHref, smsHref } from '../../../data/business.js';
+import { serviceOptions } from '../../../data/services.js';
 import './Estimate.css';
 
 const emptyForm = { name: '', phone: '', email: '', service: serviceOptions[0], message: '' };

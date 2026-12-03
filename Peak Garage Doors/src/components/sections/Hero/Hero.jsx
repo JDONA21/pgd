@@ -1,4 +1,5 @@
-import { business, phoneHref, smsHref, heroChecks } from '../../../data/siteData.js';
+import { business, phoneHref, smsHref } from '../../../data/business.js';
+import { heroChecks } from '../../../data/content.js';
 import './Hero.css';
 
 export default function Hero() {

@@ -1,0 +1,11 @@
+// Towns listed in the Service Area section.
+export const serviceAreas = [
+  'Colorado Springs',
+  'Monument',
+  'Fountain',
+  'Falcon',
+  'Peyton',
+  'Woodland Park',
+  'Manitou Springs',
+  'Black Forest',
+];
