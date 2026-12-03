@@ -1,0 +1,24 @@
+// The backend app, like app.js in an Express project.
+// Hono works almost exactly like Express:
+//   Express: const app = express();      Hono: const app = new Hono();
+//   Express: app.use("/users", router);  Hono: app.route("/users", router);
+import { Hono } from "hono";
+import estimatesRouter from "#api/estimates";
+
+// basePath("/api") means every route below starts with /api
+const app = new Hono().basePath("/api");
+export default app;
+
+app.get("/", (c) => c.text("Hello, World!"));
+
+app.route("/estimate", estimatesRouter);
+
+// Unknown /api route. Express: app.use((req, res) => res.status(404)...)
+app.notFound((c) => c.text("Not found.", 404));
+
+// Errors thrown in any route end up here.
+// Express: app.use((err, req, res, next) => { ... })
+app.onError((err, c) => {
+  console.error(err);
+  return c.text("Sorry! Something went wrong.", 500);
+});

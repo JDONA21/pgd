@@ -3,6 +3,9 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
+  "imports": {
+    "#*": "./server/*.js"
+  },
   "scripts": {
     "dev": "vite",
     "build": "vite build",
@@ -11,6 +14,7 @@
     "preview:full": "vite build && wrangler pages dev"
   },
   "dependencies": {
+    "hono": "^4.13.23",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
