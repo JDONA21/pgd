@@ -22,3 +22,10 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Cloudflare: local secrets and cache (never commit these)
+.dev.vars
+.wrangler
+.env
+.env.*
+!.env.example
