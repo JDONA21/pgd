@@ -1,0 +1,15 @@
+/* Base: page defaults, typography and the page-width container. */
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 150px; -webkit-text-size-adjust: 100%; }
+body { margin: 0; font-family: Inter, system-ui, sans-serif; color: var(--text); background: #fff; line-height: 1.5; }
+h1, h2, h3 { font-family: Archivo, Inter, sans-serif; margin: 0; }
+p { margin: 0; }
+a { color: var(--accent); }
+a:hover { color: var(--accent-dark); }
+input, select, textarea, button { font: inherit; }
+
+.container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+
+@media (max-width: 640px) {
+  .container { padding-left: 20px; padding-right: 20px; }
+}
