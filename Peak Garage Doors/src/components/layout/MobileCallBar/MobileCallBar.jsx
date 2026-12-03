@@ -1,3 +1,4 @@
+import { Link } from 'react-router';
 import { phoneHref, smsHref } from '../../../data/business.js';
 import './MobileCallBar.css';
 
@@ -17,7 +18,7 @@ export default function MobileCallBar() {
         </svg>
         Text
       </a>
-      <a href="#estimate" className="mobile-bar-quote">Free Estimate</a>
+      <Link to="/#estimate" className="mobile-bar-quote">Free Estimate</Link>
     </div>
   );
 }

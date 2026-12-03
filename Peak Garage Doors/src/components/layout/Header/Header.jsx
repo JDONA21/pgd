@@ -1,12 +1,16 @@
 import { useState } from 'react';
+import { Link, NavLink } from 'react-router';
 import { business, phoneHref, smsHref } from '../../../data/business.js';
 import './Header.css';
 
+// "/#services" means: go to the home page, then scroll to the services section.
+// That way the links also work from the Our Work page.
 const links = [
-  { href: '#services', label: 'Services & Repair' },
-  { href: '#why', label: 'About' },
-  { href: '#area', label: 'Service Area' },
-  { href: '#estimate', label: 'Contact' },
+  { to: '/#services', label: 'Services & Repair' },
+  { to: '/our-work', label: 'Our Work', page: true },
+  { to: '/#why', label: 'About' },
+  { to: '/#area', label: 'Service Area' },
+  { to: '/#estimate', label: 'Contact' },
 ];
 
 export default function Header() {
@@ -32,9 +36,9 @@ export default function Header() {
         </div>
       </div>
       <div className="container header-inner">
-        <a href="#top" className="logo" onClick={close} aria-label={`${business.name} home`}>
+        <Link to="/" className="logo" onClick={close} aria-label={`${business.name} home`}>
           <img src="/logo-dark.webp" alt="Peak Garage Doors" className="header-logo" width="198" height="84" fetchPriority="high" />
-        </a>
+        </Link>
 
         <button
           className="menu-toggle"
@@ -49,15 +53,22 @@ export default function Header() {
 
         <nav className={`main-nav${open ? ' open' : ''}`} aria-label="Main">
           <div className="nav-links">
-            {links.map((l) => (
-              <a key={l.href} href={l.href} onClick={close}>
-                {l.label}
-              </a>
-            ))}
+            {links.map((l) =>
+              l.page ? (
+                // NavLink adds the "active" class while you're on that page
+                <NavLink key={l.to} to={l.to} onClick={close}>
+                  {l.label}
+                </NavLink>
+              ) : (
+                <Link key={l.to} to={l.to} onClick={close}>
+                  {l.label}
+                </Link>
+              ),
+            )}
           </div>
           <div className="nav-actions">
             <a href={phoneHref} className="btn btn-ghost" onClick={close}>Schedule Repair</a>
-            <a href="#estimate" className="btn btn-ghost" onClick={close}>Get a Quote</a>
+            <Link to="/#estimate" className="btn btn-ghost" onClick={close}>Get a Quote</Link>
           </div>
         </nav>
       </div>
