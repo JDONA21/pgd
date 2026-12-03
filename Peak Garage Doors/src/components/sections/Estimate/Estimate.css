@@ -9,6 +9,11 @@
 .form-grid input:focus, .form-grid select:focus, .form-grid textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
 .form-grid textarea { resize: vertical; }
 .full { grid-column: 1 / -1; }
+.form-grid button:disabled { opacity: .7; cursor: wait; }
+.form-error { background: #FEF2F2; border: 1px solid #FCA5A5; color: #7F1D1D; border-radius: 6px; padding: 12px 14px; font-size: 15px; line-height: 1.5; }
+.form-error a { color: #7F1D1D; font-weight: 600; white-space: nowrap; }
+/* Honeypot field: kept off-screen so people never see it */
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 .thanks { text-align: center; padding: 40px 0; }
 .thanks h3 { font-size: 26px; margin-bottom: 12px; }
 .thanks p { color: var(--muted); }

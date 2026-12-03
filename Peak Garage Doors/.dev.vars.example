@@ -1,0 +1,12 @@
+# Local settings for testing the backend on your computer.
+# 1. Copy this file and name the copy .dev.vars (it is ignored by git)
+# 2. Fill in the real values
+# For the live site, set the same names in Cloudflare:
+#   Pages project > Settings > Variables and Secrets
+
+# Resend API key (secret)
+RESEND_API_KEY=re_your_key_here
+
+# Who receives estimate requests. Separate several addresses with commas.
+# Until your domain is verified in Resend, only your Resend sign-up address works.
+NOTIFY_EMAIL=peakgaragedoors@outlook.com

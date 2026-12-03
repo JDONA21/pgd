@@ -1,0 +1,9 @@
+# Cloudflare Pages settings for Peak Garage Doors.
+# Functions in ./functions run as the site's backend (for example /api/estimate).
+name = "peak-garage-doors"
+compatibility_date = "2026-12-01"
+pages_build_output_dir = "./dist"
+
+# Settings and secrets (RESEND_API_KEY, NOTIFY_EMAIL) are NOT stored here.
+# Set them in Cloudflare: Pages project > Settings > Variables and Secrets,
+# or in .dev.vars for local testing. See .dev.vars.example.
