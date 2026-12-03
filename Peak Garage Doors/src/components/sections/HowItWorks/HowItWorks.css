@@ -1,0 +1,13 @@
+/* How it works: three numbered steps. */
+.steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 32px; }
+.step { display: flex; flex-direction: column; gap: 12px; }
+.step .num { font-family: Archivo, sans-serif; font-size: 44px; font-weight: 800; color: var(--accent-light); }
+.step h3 { font-size: 21px; }
+.step p { color: var(--on-dark); line-height: 1.6; }
+
+@media (max-width: 640px) {
+  .steps { gap: 24px; }
+  .step { display: grid; grid-template-columns: 48px 1fr; column-gap: 12px; row-gap: 4px; }
+  .step .num { font-size: 30px; line-height: 1.1; grid-row: span 2; }
+  .step h3 { font-size: 18px; }
+}

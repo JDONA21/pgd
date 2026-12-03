@@ -1,4 +1,5 @@
-import { serviceAreas } from '../../data/siteData.js';
+import { serviceAreas } from '../../../data/serviceAreas.js';
+import './ServiceArea.css';
 
 export default function ServiceArea() {
   return (

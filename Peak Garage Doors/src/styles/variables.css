@@ -1,0 +1,18 @@
+/* Design tokens: brand colors and shared values.
+   Change a color here and it updates everywhere on the site. */
+:root {
+  --navy: #0F1B2D;
+  --navy-2: #16243A;
+  --navy-line: #2A3B55;
+  --footer: #0A1320;
+  --accent: #C2410C;
+  --accent-dark: #9A3412;
+  --accent-soft: #FFF1E8;
+  --accent-light: #FDBA74;
+  --gray: #F4F5F7;
+  --text: #0F1B2D;
+  --muted: #4A5568;
+  --on-dark: #C9D2DE;
+  --border: #B8C2D0;
+  --radius: 10px;
+}

@@ -1,4 +1,5 @@
-import { business, reasons } from '../../data/siteData.js';
+import { familyStory, reasons } from '../../../data/content.js';
+import './WhyPeak.css';
 
 export default function WhyPeak() {
   return (
@@ -7,7 +8,7 @@ export default function WhyPeak() {
         <div>
           <p className="eyebrow">WHY PEAK</p>
           <h2 className="section-title">A family business, not a franchise</h2>
-          <p className="body-lg">{business.familyStory}</p>
+          <p className="body-lg">{familyStory}</p>
         </div>
         <div className="reasons">
           {reasons.map((r) => (

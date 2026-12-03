@@ -1,0 +1,22 @@
+// Business details: name, contact info, hours and location.
+// Change the phone number, email or hours here and it updates across the whole site.
+import { toTel, toSms } from '../utils/phone.js';
+
+export const business = {
+  name: 'Peak Garage Doors',
+  phone: '719-377-0734',
+  email: 'peakgaragedoors@outlook.com',
+  owner: 'Jesus Cardona',
+  ownerTitle: 'Owner / Operator',
+  tagline: 'Quality service you can rely on',
+  address: '', // street address (optional). Leave '' to show only city + zip.
+  city: 'Colorado Springs, CO 80916',
+  founded: 2016,
+  hours: 'Mon–Fri, 8am–5pm',
+  emergencyNote: '24/7 emergency service. Call or text anytime.',
+  responseTime: 'in a timely manner',
+};
+
+// Ready-made call and text links for the main business number
+export const phoneHref = toTel(business.phone);
+export const smsHref = toSms(business.phone);

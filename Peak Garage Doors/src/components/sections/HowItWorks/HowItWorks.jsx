@@ -1,4 +1,5 @@
-import { steps } from '../../data/siteData.js';
+import { steps } from '../../../data/content.js';
+import './HowItWorks.css';
 
 export default function HowItWorks() {
   return (

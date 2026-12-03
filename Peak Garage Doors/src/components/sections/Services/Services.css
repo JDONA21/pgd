@@ -1,0 +1,33 @@
+/* Services: service cards and the box truck / fleet callout. */
+.card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; }
+.card { background: #fff; border-radius: var(--radius); padding: 32px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 1px 3px rgba(15,27,45,.08); transition: transform .15s, box-shadow .15s; }
+.card:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(15,27,45,.10); }
+.card h3 { font-size: 21px; }
+.card p { line-height: 1.6; color: var(--muted); }
+.icon { width: 52px; height: 52px; border-radius: 10px; background: var(--accent-soft); display: flex; align-items: center; justify-content: center; }
+.icon svg { width: 28px; height: 28px; fill: none; stroke: var(--accent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+.fleet-card { margin-top: 24px; background: var(--navy); color: #fff; border-radius: var(--radius); padding: 32px; display: flex; flex-wrap: wrap; align-items: center; gap: 24px 28px; }
+.fleet-icon { width: 64px; height: 64px; border-radius: 12px; background: var(--navy-2); border: 1px solid var(--navy-line); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.fleet-icon svg { width: 36px; height: 36px; fill: none; stroke: var(--accent-light); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.fleet-text { flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.fleet-text .eyebrow { margin: 0; }
+.fleet-text h3 { font-size: 24px; }
+.fleet-text p:last-child { color: var(--on-dark); line-height: 1.6; }
+.fleet-btn { flex-shrink: 0; padding: 14px 22px; }
+
+@media (max-width: 640px) {
+  .card-grid { gap: 14px; }
+  .card { display: grid; grid-template-columns: 44px 1fr; column-gap: 16px; row-gap: 6px; padding: 20px; }
+  .card:hover { transform: none; }
+  .card .icon { width: 44px; height: 44px; grid-row: span 2; }
+  .card .icon svg { width: 24px; height: 24px; }
+  .card h3 { font-size: 18px; align-self: center; }
+  .card p { grid-column: 2; font-size: 15px; }
+
+  .fleet-card { margin-top: 14px; padding: 22px; gap: 16px; }
+  .fleet-icon { width: 52px; height: 52px; }
+  .fleet-text h3 { font-size: 20px; }
+  .fleet-text p:last-child { font-size: 15px; }
+  .fleet-btn { width: 100%; }
+}

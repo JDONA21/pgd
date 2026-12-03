@@ -1,0 +1,18 @@
+/* Military discount banner. */
+.military { background: var(--accent-soft); border-top: 1px solid #FBD5BE; border-bottom: 1px solid #FBD5BE; }
+.military-inner { display: flex; flex-wrap: wrap; align-items: center; gap: 20px 28px; padding-top: 40px; padding-bottom: 40px; }
+.military-icon { width: 60px; height: 60px; border-radius: 50%; background: var(--navy); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.military-icon svg { width: 30px; height: 30px; fill: #fff; }
+.military-text { flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.military-text h2 { font-size: 28px; font-weight: 800; line-height: 1.15; }
+.military-text p { font-size: 18px; color: var(--muted); }
+.military-btn { flex-shrink: 0; padding: 14px 24px; }
+
+@media (max-width: 640px) {
+  .military-inner { padding-top: 32px; padding-bottom: 32px; gap: 16px; }
+  .military-icon { width: 48px; height: 48px; }
+  .military-icon svg { width: 24px; height: 24px; }
+  .military-text h2 { font-size: 22px; }
+  .military-text p { font-size: 16px; }
+  .military-btn { width: 100%; }
+}

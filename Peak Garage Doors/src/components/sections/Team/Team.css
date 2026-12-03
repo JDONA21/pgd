@@ -1,0 +1,18 @@
+/* Team: one card per team member with call / text links. */
+.team-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; max-width: 900px; }
+.team-card { background: #fff; border-radius: var(--radius); padding: 28px; display: flex; align-items: center; gap: 20px; box-shadow: 0 1px 3px rgba(15,27,45,.08); }
+.avatar { flex-shrink: 0; width: 64px; height: 64px; border-radius: 50%; background: var(--navy); color: #fff; display: flex; align-items: center; justify-content: center; font-family: Archivo, sans-serif; font-weight: 800; font-size: 22px; }
+.team-info { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.team-info h3 { font-size: 20px; }
+.team-role { color: var(--muted); font-size: 15px; }
+.team-contact { display: flex; flex-wrap: wrap; align-items: center; column-gap: 18px; }
+.team-text { color: var(--navy); }
+.team-text:hover { color: var(--accent); }
+.team-phone { white-space: nowrap; min-height: 44px; display: inline-flex; align-items: center; gap: 8px; margin-top: 6px; font-weight: 600; text-decoration: none; }
+
+@media (max-width: 640px) {
+  .team-grid { grid-template-columns: 1fr; gap: 14px; }
+  .team-card { padding: 18px 20px; gap: 16px; }
+  .avatar { width: 52px; height: 52px; font-size: 18px; }
+  .team-phone { margin-top: 0; }
+}

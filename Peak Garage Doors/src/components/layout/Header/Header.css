@@ -1,0 +1,51 @@
+/* Header: top contact bar, logo, navigation and menu button. */
+.site-header { background: #fff; color: var(--navy); position: sticky; top: 0; z-index: 10; box-shadow: 0 1px 0 #E2E6EC, 0 2px 8px rgba(15,27,45,.04); }
+.header-inner { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding-top: 10px; padding-bottom: 10px; flex-wrap: nowrap; }
+.logo { display: flex; align-items: center; gap: 12px; color: var(--navy); text-decoration: none; font-family: Archivo, sans-serif; font-weight: 800; font-size: 19px; letter-spacing: .5px; flex-shrink: 0; white-space: nowrap; }
+.logo:hover { color: var(--navy); }
+.header-logo { display: block; height: 84px; width: auto; }
+.top-strip { background: var(--navy); color: #D6DCE5; font-size: 15px; }
+.top-strip-inner { display: flex; justify-content: flex-end; align-items: center; gap: 8px 16px; min-height: 40px; }
+.top-strip-divider { color: #4A5B75; }
+.top-strip a { color: #fff; font-weight: 600; text-decoration: none; }
+.top-strip a:hover { color: var(--accent-light); }
+.top-strip-phone { font-size: 16px; letter-spacing: .3px; white-space: nowrap; }
+.top-strip-note { color: var(--accent-light); font-weight: 600; }
+.main-nav { display: flex; align-items: center; gap: 32px; flex: 1; justify-content: flex-end; }
+.nav-links { display: flex; align-items: center; gap: 30px; }
+.nav-links a { white-space: nowrap; color: #4A5568; text-decoration: none; font-size: 17px; font-weight: 500; padding: 8px 0; border-bottom: 2px solid transparent; }
+.nav-links a:hover { color: var(--navy); border-bottom-color: var(--accent); }
+.nav-actions { display: flex; gap: 12px; }
+.btn-ghost { white-space: nowrap; background: #fff; color: var(--accent); border: 1.5px solid var(--accent); border-radius: 4px; padding: 10px 16px; font-size: 15px; }
+.btn-ghost:hover { background: var(--accent); color: #fff; }
+.menu-toggle { display: none; background: none; border: 0; padding: 8px; cursor: pointer; color: var(--navy); }
+
+@media (max-width: 1300px) {
+  .nav-links { gap: 20px; }
+  .nav-links a { font-size: 16px; }
+  .main-nav { gap: 20px; }
+  .btn-ghost { padding: 9px 13px; font-size: 14px; }
+  .logo { font-size: 17px; }
+}
+@media (max-width: 1160px) {
+  .header-inner { flex-wrap: wrap; }
+  .menu-toggle { display: block; }
+  .main-nav { display: none; width: 100%; flex: none; flex-direction: column; align-items: stretch; gap: 16px; padding-bottom: 12px; }
+  .main-nav.open { display: flex; }
+  .nav-links { flex-direction: column; align-items: stretch; gap: 0; }
+  .nav-links a { padding: 14px 0; border-bottom: 1px solid #E2E6EC; }
+  .nav-links a:hover { border-bottom-color: #E2E6EC; }
+  .nav-actions { flex-direction: column; }
+  .nav-actions .btn { padding: 14px; font-size: 16px; }
+}
+@media (max-width: 820px) {
+  .header-inner { gap: 12px; }
+  .logo { font-size: 16px; gap: 10px; }
+  .header-logo { height: 60px; }
+  .top-strip-inner { flex-direction: column; justify-content: center; gap: 2px; padding-top: 6px; padding-bottom: 6px; min-height: 0; font-size: 14px; text-align: center; }
+  .top-strip-note, .top-strip-divider, .top-strip-es-phone { display: none; }
+}
+@media (max-width: 640px) {
+  /* Phones: no extra vertical padding on the header bars (current look) */
+  .top-strip-inner, .header-inner { padding-top: 0; padding-bottom: 0; }
+}
