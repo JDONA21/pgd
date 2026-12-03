@@ -7,8 +7,11 @@
 
 const DEFAULT_FROM = "Peak Garage Doors Website <onboarding@resend.dev>";
 
-/** Emails a new estimate request to the business. Returns true when Resend accepts it. */
-export async function sendEstimateEmail(env, e, createdAt) {
+/**
+ * Emails a new estimate request to the business, with any photos attached.
+ * Returns true when Resend accepts it.
+ */
+export async function sendEstimateEmail(env, e, createdAt, photos = []) {
   const recipients = String(env.NOTIFY_EMAIL || "")
     .split(",")
     .map((s) => s.trim())
@@ -32,6 +35,8 @@ export async function sendEstimateEmail(env, e, createdAt) {
     "Message:",
     e.message || "(none)",
     "",
+    photos.length ? `Photos: ${photos.length} attached` : "Photos: none",
+    "",
     `Received ${when} (Mountain Time) from the website.`,
   ];
 
@@ -49,7 +54,9 @@ export async function sendEstimateEmail(env, e, createdAt) {
         ...(e.email ? { reply_to: e.email } : {}),
         subject: `New estimate request: ${e.service} (${e.name})`,
         text: lines.join("\n"),
-        html: toHtml(e, when),
+        html: toHtml(e, when, photos.length),
+        // Resend takes each attachment as base64 text plus a file name.
+        ...(photos.length ? { attachments: photos } : {}),
       }),
     });
     if (!res.ok) {
@@ -63,7 +70,7 @@ export async function sendEstimateEmail(env, e, createdAt) {
   }
 }
 
-function toHtml(e, when) {
+function toHtml(e, when, photoCount = 0) {
   const esc = (s) =>
     String(s).replace(
       /[&<>"']/g,
@@ -87,6 +94,7 @@ function toHtml(e, when) {
     ${row("Email", e.email ? `<a href="mailto:${esc(e.email)}">${esc(e.email)}</a>` : "(not given)")}
     ${row("Service", esc(e.service))}
     ${row("Message", esc(e.message || "(none)").replace(/\n/g, "<br>"))}
+    ${row("Photos", photoCount ? `${photoCount} attached` : "none")}
   </table>
   <p style="color:#4A5568;font-size:13px;margin-top:16px">Received ${esc(when)} (Mountain Time) from the website.</p>
 </div>`;
