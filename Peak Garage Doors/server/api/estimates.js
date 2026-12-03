@@ -1,0 +1,54 @@
+// POST /api/estimate: receives an estimate request from the website form,
+// saves it to the database (when one is connected) and emails it to the business.
+//
+// Hono router, used like an Express router:
+//   Express: const router = express.Router();   Hono: const router = new Hono();
+//   Express: router.post("/", (req, res) => …)  Hono: router.post("/", (c) => …)
+import { Hono } from "hono";
+import requireBody from "#middleware/requireBody";
+import { cleanEstimate, validateEstimate } from "#utils/validateEstimate";
+import { sendEstimateEmail } from "#utils/email";
+import { createEstimate, markEstimateEmailed } from "#db/queries/estimates";
+
+const router = new Hono();
+export default router;
+
+router.post("/", requireBody(["name", "phone", "service"]), async (c) => {
+  const body = await c.req.json();
+
+  // Honeypot: a hidden field real visitors never see. Bots fill it in.
+  // Pretend it worked so the bot moves on, but don't save or send anything.
+  if (body.company) return c.json({ ok: true });
+
+  const estimate = cleanEstimate(body);
+  const error = validateEstimate(estimate);
+  if (error) return c.json({ ok: false, error }, 400);
+
+  const createdAt = new Date().toISOString();
+  // Express: process.env    Hono on Cloudflare: c.env (secrets and the DB binding)
+  const { DB } = c.env;
+
+  // 1. Save the request so no lead is ever lost, even if email fails.
+  let id = null;
+  if (DB) {
+    try {
+      id = await createEstimate(DB, estimate, createdAt);
+    } catch (err) {
+      console.error("Could not save estimate:", err);
+    }
+  }
+
+  // 2. Email it to the business.
+  const emailed = await sendEstimateEmail(c.env, estimate, createdAt);
+  if (emailed && id !== null) await markEstimateEmailed(DB, id).catch(() => {});
+
+  if (!emailed) {
+    // Tell the visitor so they call instead of waiting for a reply that may never come.
+    return c.json(
+      { ok: false, error: "We could not send your request right now." },
+      502,
+    );
+  }
+
+  return c.json({ ok: true });
+});
