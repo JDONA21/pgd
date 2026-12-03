@@ -1,4 +1,5 @@
-import { phoneHref, smsHref } from '../../data/siteData.js';
+import { phoneHref, smsHref } from '../../../data/siteData.js';
+import './MobileCallBar.css';
 
 // Sticky bar pinned to the bottom of the screen on phones only (hidden on desktop via CSS).
 export default function MobileCallBar() {

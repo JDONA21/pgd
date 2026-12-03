@@ -1,4 +1,5 @@
-import { business } from '../../data/siteData.js';
+import { business } from '../../../data/siteData.js';
+import './Footer.css';
 
 export default function Footer() {
   return (

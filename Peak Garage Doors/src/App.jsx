@@ -1,7 +1,7 @@
 // Layout: pieces that appear on every page
-import Header from './components/layout/Header.jsx';
-import Footer from './components/layout/Footer.jsx';
-import MobileCallBar from './components/layout/MobileCallBar.jsx';
+import Header from './components/layout/Header/Header.jsx';
+import Footer from './components/layout/Footer/Footer.jsx';
+import MobileCallBar from './components/layout/MobileCallBar/MobileCallBar.jsx';
 
 // Sections: the blocks of the home page, top to bottom
 import Hero from './components/sections/Hero.jsx';
