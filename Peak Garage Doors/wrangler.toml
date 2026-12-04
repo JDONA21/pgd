@@ -4,6 +4,14 @@ name = "peak-garage-doors"
 compatibility_date = "2026-12-01"
 pages_build_output_dir = "./dist"
 
+# The database. In the backend it is c.env.DB (Express + pg: the db client).
+# database_id is not a secret: it only works with your Cloudflare login.
+[[d1_databases]]
+binding = "DB"
+database_name = "peak-garage-doors-db"
+database_id = "7a9d5fea-4241-4629-bfc9-5429944869ab"
+migrations_dir = "server/db/migrations"
+
 # Settings and secrets (RESEND_API_KEY, NOTIFY_EMAIL) are NOT stored here.
 # Set them in Cloudflare: Pages project > Settings > Variables and Secrets,
 # or in .dev.vars for local testing. See .dev.vars.example.
