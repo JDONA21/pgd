@@ -4,8 +4,12 @@ import Layout from './components/layout/Layout/Layout.jsx';
 import HomePage from './pages/HomePage.jsx';
 import NotFoundPage from './pages/NotFoundPage.jsx';
 
-// The Our Work page only downloads when someone opens it, so the home page stays fast
+// These pages only download when someone opens them, so the home page stays fast
 const WorkPage = lazy(() => import('./pages/WorkPage.jsx'));
+const CardPage = lazy(() => import('./pages/CardPage.jsx'));
+
+// Shown for a moment while a page above downloads
+const cardLoading = <div style={{ background: 'var(--navy)', minHeight: '100vh' }} />;
 
 export default function App() {
   return (
@@ -22,6 +26,10 @@ export default function App() {
         />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
+
+      {/* Business cards sit outside Layout: no header or footer, so they look like a card */}
+      <Route path="/card" element={<Suspense fallback={cardLoading}><CardPage /></Suspense>} />
+      <Route path="/card/:slug" element={<Suspense fallback={cardLoading}><CardPage /></Suspense>} />
     </Routes>
   );
 }
