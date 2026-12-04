@@ -8,17 +8,27 @@
 export async function createEstimate(
   db,
   { name, phone, email, service, message },
+  photoCount,
   createdAt,
 ) {
   const sql = `
     INSERT INTO estimates
-      (name, phone, email, service, message, created_at)
+      (name, phone, email, service, message, photo_count, created_at)
     VALUES
-      (?, ?, ?, ?, ?, ?)
+      (?, ?, ?, ?, ?, ?, ?)
   `;
+  // Empty email/message are saved as NULL (no value) rather than ""
   const result = await db
     .prepare(sql)
-    .bind(name, phone, email, service, message, createdAt)
+    .bind(
+      name,
+      phone,
+      email || null,
+      service,
+      message || null,
+      photoCount,
+      createdAt,
+    )
     .run();
   return result.meta?.last_row_id ?? null;
 }
