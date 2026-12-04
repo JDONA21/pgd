@@ -1,0 +1,54 @@
+/* Digital business card page (/card and /card/:slug). Built phone-first:
+   it is usually opened by scanning a QR code. */
+.bcard-page { min-height: 100vh; min-height: 100dvh; background: var(--navy); padding: 24px 16px 40px; display: flex; justify-content: center; align-items: flex-start; }
+.bcard { width: 100%; max-width: 440px; background: #fff; border-radius: 16px; overflow: hidden; box-shadow: 0 12px 40px rgba(0,0,0,.35); }
+
+.bcard-top { background: var(--navy-2); color: #fff; text-align: center; padding: 28px 24px 24px; border-bottom: 4px solid var(--accent); }
+.bcard-logo { height: 72px; width: auto; display: block; margin: 0 auto 14px; }
+.bcard-tagline { color: var(--accent-light); font-weight: 600; font-size: 16px; }
+.bcard-name { font-size: 26px; line-height: 1.2; margin: 0; }
+.bcard-title { color: var(--accent-light); font-weight: 600; margin-top: 4px; }
+.bcard-note { color: var(--on-dark); font-size: 14px; margin-top: 2px; }
+
+.bcard-body { padding: 20px 20px 24px; }
+.bcard-save { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; padding: 15px; border-radius: 10px; background: var(--accent); color: #fff; font-weight: 700; font-size: 17px; text-decoration: none; }
+.bcard-save:hover { background: var(--accent-dark); color: #fff; }
+
+.bcard-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(70px, 1fr)); gap: 8px; margin-top: 12px; }
+.bcard-action { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 4px; border: 1.5px solid var(--border); border-radius: 10px; background: #fff; color: var(--navy); font: inherit; font-size: 13px; font-weight: 600; text-decoration: none; cursor: pointer; }
+.bcard-action:hover { border-color: var(--accent); color: var(--accent); }
+
+.bcard-info { list-style: none; margin: 20px 0 0; padding: 0; border-top: 1px solid #E2E6EC; }
+.bcard-info li { display: flex; gap: 12px; padding: 11px 0; border-bottom: 1px solid #E2E6EC; font-size: 15px; color: var(--text); }
+.bcard-info li > span:first-child { flex: 0 0 84px; color: var(--muted); font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: .5px; padding-top: 2px; }
+.bcard-info a { color: var(--navy); font-weight: 600; text-decoration: none; overflow-wrap: anywhere; }
+
+.bcard-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
+.bcard-badges span { font-size: 13px; font-weight: 600; color: var(--accent-dark); background: var(--accent-soft); border-radius: 999px; padding: 5px 11px; }
+
+.bcard-links { display: grid; gap: 8px; margin-top: 20px; }
+.bcard-links .btn { width: 100%; }
+.bcard-btn-outline { border-color: var(--navy); color: var(--navy); background: #fff; }
+.bcard-btn-outline:hover { background: var(--navy); color: #fff; }
+
+.bcard-team { margin-top: 24px; }
+.bcard-team h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin-bottom: 8px; }
+.bcard-team ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.bcard-team a { display: flex; justify-content: space-between; gap: 8px; padding: 11px 14px; border-radius: 8px; background: var(--gray); color: var(--navy); text-decoration: none; font-size: 15px; }
+.bcard-team a span { color: var(--muted); font-size: 14px; }
+.bcard-team a:hover { background: var(--accent-soft); }
+
+.bcard-site { text-align: center; margin-top: 20px; font-size: 14px; }
+.bcard-site a { color: var(--muted); }
+
+/* Full-screen QR for a customer to scan off a tech's phone */
+.bcard-qr-screen { position: fixed; inset: 0; z-index: 1000; background: rgba(10,19,32,.92); display: flex; align-items: center; justify-content: center; padding: 20px; }
+.bcard-qr-box { background: #fff; border-radius: 16px; padding: 24px; text-align: center; max-width: 340px; width: 100%; }
+.bcard-qr-box .qr-code, .bcard-qr-box .qr-placeholder { display: block; margin: 0 auto; max-width: 100%; height: auto; aspect-ratio: 1; }
+.bcard-qr-name { font-weight: 700; font-size: 18px; margin-top: 12px; color: var(--navy); }
+.bcard-qr-hint { color: var(--muted); font-size: 14px; margin: 4px 0 16px; }
+.bcard-qr-box .btn { width: 100%; }
+
+.qr-placeholder { background: var(--gray); border-radius: 8px; }
+
+.bcard-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }

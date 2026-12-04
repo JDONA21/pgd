@@ -1,8 +1,9 @@
-// Team members shown in the "Meet the team" section.
+// Team members shown in the "Meet the team" section and on the digital business cards.
 // Leave phone as '' to hide a number. Set text: true to show a "Text" link too.
+// slug = the end of each person's card address, e.g. /card/joseph (lowercase, no spaces).
 export const team = [
-  { name: 'Jesus Cardona', role: 'Owner / Operator', note: '25+ years of experience', phone: '719-377-0734' },
-  { name: 'Joseph Cardona', role: 'Sales Technician', note: '15+ years of experience', phone: '719-357-3949', text: true },
-  { name: 'Jesus Cardona Jr.', role: 'Sales Technician', note: '15+ years of experience', phone: '719-357-3933', text: true },
-  { name: 'Ryan Garcia-Cardona', role: 'Technician', phone: '' },
+  { slug: 'jesus', name: 'Jesus Cardona', role: 'Owner / Operator', note: '25+ years of experience', phone: '719-377-0734' },
+  { slug: 'joseph', name: 'Joseph Cardona', role: 'Sales Technician', note: '15+ years of experience', phone: '719-357-3949', text: true },
+  { slug: 'jesus-jr', name: 'Jesus Cardona Jr.', role: 'Sales Technician', note: '15+ years of experience', phone: '719-357-3933', text: true },
+  { slug: 'ryan', name: 'Ryan Garcia-Cardona', role: 'Technician', phone: '' },
 ];
