@@ -4,6 +4,7 @@
 //   Express: app.use("/users", router);  Hono: app.route("/users", router);
 import { Hono } from "hono";
 import estimatesRouter from "#api/estimates";
+import vcardRouter from "#api/vcard";
 
 // basePath("/api") means every route below starts with /api
 const app = new Hono().basePath("/api");
@@ -12,6 +13,7 @@ export default app;
 app.get("/", (c) => c.text("Hello, World!"));
 
 app.route("/estimate", estimatesRouter);
+app.route("/vcard", vcardRouter);
 
 // Unknown /api route. Express: app.use((req, res) => res.status(404)...)
 app.notFound((c) => c.text("Not found.", 404));
