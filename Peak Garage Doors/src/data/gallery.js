@@ -1,5 +1,5 @@
 // Photos for the "Our Work" page.
-// `featured: true` photos also show in the preview on the home page (keep it to 3).
+// `featured: true` photos also show in the preview on the home page (keep it to 3 or 6 so the rows fill).
 // Images live in public/gallery/. Each photo has a large version (name.webp)
 // and a small one for the grid (name-thumb.webp).
 // To add a photo: drop both files in public/gallery/ and add a line below.
@@ -76,8 +76,8 @@ export const galleryItems = [
 
   // New construction
   { id: 'n-glass-pair', category: 'new-construction', image: 'newc-full-view-glass-pair', title: 'Black full-view glass doors', featured: true },
-  { id: 'n-woodgrain-modern', category: 'new-construction', image: 'newc-woodgrain-modern-pair', title: 'Dark wood-grain modern doors with offset glass' },
-  { id: 'n-black-cedar', category: 'new-construction', image: 'newc-black-modern-cedar', title: 'Black modern doors with cedar trim' },
+  { id: 'n-woodgrain-modern', category: 'new-construction', image: 'newc-woodgrain-modern-pair', title: 'Dark wood-grain modern doors with offset glass', featured: true },
+  { id: 'n-black-cedar', category: 'new-construction', image: 'newc-black-modern-cedar', title: 'Black modern doors with cedar trim', featured: true },
   { id: 'n-frosted-glass', category: 'new-construction', image: 'newc-frosted-glass-pair', title: 'Frosted full-view glass doors' },
   { id: 'n-glass-install', category: 'new-construction', image: 'newc-glass-door-install', title: 'Full-view glass door going in' },
   { id: 'n-stucco-pair', category: 'new-construction', image: 'newc-stucco-modern-pair', title: 'White modern doors with offset glass' },
@@ -91,7 +91,7 @@ export const galleryItems = [
 
   // Commercial
   { id: 'c-red-shop', category: 'commercial', image: 'commercial-red-shop-woodgrain', title: 'Wood-grain door on a metal shop', featured: true },
-  { id: 'c-full-view-glass', category: 'commercial', image: 'commercial-full-view-glass', title: 'Clear full-view glass door for a shop' },
+  { id: 'c-full-view-glass', category: 'commercial', image: 'commercial-full-view-glass', title: 'Clear full-view glass door for a shop', featured: true },
   { id: 'c-storage-units', category: 'commercial', image: 'commercial-storage-units', title: 'Doors for a row of storage units' },
   { id: 'c-metal-shop', category: 'commercial', image: 'newc-commercial-shop-door', title: 'Commercial door for a metal shop' },
 ];
