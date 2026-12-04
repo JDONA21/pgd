@@ -26,7 +26,9 @@ export async function sendEstimateEmail(env, e, createdAt, photos = []) {
   const when = new Date(createdAt).toLocaleString("en-US", {
     timeZone: "America/Denver",
   });
+  const number = e.id ? ` #${e.id}` : "";
   const lines = [
+    ...(e.id ? [`Estimate #${e.id}`, ""] : []),
     `Name:    ${e.name}`,
     `Phone:   ${e.phone}`,
     `Email:   ${e.email || "(not given)"}`,
@@ -52,9 +54,9 @@ export async function sendEstimateEmail(env, e, createdAt, photos = []) {
         to: recipients,
         // Hitting "Reply" answers the customer directly when they gave an email.
         ...(e.email ? { reply_to: e.email } : {}),
-        subject: `New estimate request: ${e.service} (${e.name})`,
+        subject: `New estimate request${number}: ${e.service} (${e.name})`,
         text: lines.join("\n"),
-        html: toHtml(e, when, photos.length),
+        html: toHtml(e, when, photos.length, number),
         // Resend takes each attachment as base64 text plus a file name.
         ...(photos.length ? { attachments: photos } : {}),
       }),
@@ -70,7 +72,7 @@ export async function sendEstimateEmail(env, e, createdAt, photos = []) {
   }
 }
 
-function toHtml(e, when, photoCount = 0) {
+function toHtml(e, when, photoCount = 0, number = "") {
   const esc = (s) =>
     String(s).replace(
       /[&<>"']/g,
@@ -87,7 +89,7 @@ function toHtml(e, when, photoCount = 0) {
   const row = (label, value) =>
     `<tr><td style="padding:6px 12px 6px 0;color:#4A5568;vertical-align:top">${label}</td><td style="padding:6px 0">${value}</td></tr>`;
   return `<div style="font-family:Arial,sans-serif;font-size:15px;color:#0F1B2D">
-  <h2 style="margin:0 0 12px">New estimate request</h2>
+  <h2 style="margin:0 0 12px">New estimate request${number}</h2>
   <table style="border-collapse:collapse">
     ${row("Name", `<strong>${esc(e.name)}</strong>`)}
     ${row("Phone", `<a href="${tel}">${esc(e.phone)}</a>`)}

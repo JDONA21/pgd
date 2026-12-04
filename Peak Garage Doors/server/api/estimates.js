@@ -1,5 +1,5 @@
 // POST /api/estimate: receives an estimate request from the website form,
-// saves it to the database (when one is connected) and emails it to the business.
+// saves it to the database and emails it to the business.
 //
 // Hono router, used like an Express router:
 //   Express: const router = express.Router();   Hono: const router = new Hono();
@@ -40,14 +40,20 @@ router.post("/", requireBody(["name", "phone", "service"]), async (c) => {
   let id = null;
   if (DB) {
     try {
-      id = await createEstimate(DB, estimate, createdAt);
+      id = await createEstimate(DB, estimate, photos.length, createdAt);
     } catch (err) {
       console.error("Could not save estimate:", err);
     }
   }
 
   // 2. Email it to the business.
-  const emailed = await sendEstimateEmail(c.env, estimate, createdAt, photos);
+  // The id goes in the email ("Estimate #12") so you can find it in the database.
+  const emailed = await sendEstimateEmail(
+    c.env,
+    { ...estimate, id },
+    createdAt,
+    photos,
+  );
   if (emailed && id !== null) await markEstimateEmailed(DB, id).catch(() => {});
 
   if (!emailed) {

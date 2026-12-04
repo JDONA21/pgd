@@ -96,6 +96,29 @@ Each component lives in its own folder next to its stylesheet, for example `sect
 
 ---
 
+## Database (Cloudflare D1)
+
+Every estimate request is saved in a Cloudflare **D1** database (SQLite) before the email goes out, so no lead is lost if email fails. In the backend the database is `c.env.DB`.
+
+| File | What it is |
+|---|---|
+| `wrangler.toml` | Connects the database to the site (the `[[d1_databases]]` block) |
+| `server/db/migrations/` | Numbered SQL files that create and change tables |
+| `server/db/queries/estimates.js` | The SQL the backend runs |
+
+| Command (run in `Peak Garage Doors/`) | What it does |
+|---|---|
+| `npm run db:migrate` | Applies new migrations to the **local** test database |
+| `npm run db:migrate:live` | Applies new migrations to the **live** database |
+| `npm run db:estimates` | Shows the 20 newest requests in the local database |
+| `npm run db:estimates:live` | Shows the 20 newest requests on the live site |
+
+**Changing a table:** add a new file such as `0002_add_address.sql`. Never edit or delete a migration that has already run. Migrations never drop tables, so saved leads stay safe. (This is different from the capstone's `db/schema.sql`, which drops everything and starts over.)
+
+Local testing uses its own database in `.wrangler/` (ignored by git), so tests never touch real leads. Run `npm run db:migrate` once, then `npm run preview:full`.
+
+---
+
 ## Git workflow
 
 - `main` always holds a working site.
@@ -115,11 +138,15 @@ Each component lives in its own folder next to its stylesheet, for example `sect
 
 ## Roadmap
 
-- [ ] Connect the estimate form so requests are emailed to the business (Formspree or Netlify Forms)
-- [ ] Host the site (Netlify or Vercel) and connect a domain
-- [ ] Fix footer spacing on phones
-- [ ] Online scheduling
+- [x] Estimate form emails requests to the business (Resend)
+- [x] Hosted on Cloudflare Pages with a Hono backend
+- [x] Estimate requests saved in a database (Cloudflare D1)
+- [x] Our Work page with job photos
+- [ ] Verify the domain in Resend so all addresses receive requests
+- [ ] Admin page to view and update requests
+- [ ] Quotes, receipts and warranty tracking
 - [ ] Online payments
+- [ ] Fix footer spacing on phones
 
 ### Notes for scheduling and payments
 
