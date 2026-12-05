@@ -50,8 +50,10 @@ export function buildVCard(card, siteUrl) {
     lines.push(`TEL;TYPE=WORK,VOICE:${e164(business.phone)}`);
   }
 
+  // A person's own email first (phones use the first one by default), then the office's
+  if (card.email) lines.push(`EMAIL;TYPE=INTERNET,WORK,PREF:${esc(card.email)}`);
   lines.push(
-    `EMAIL;TYPE=WORK:${esc(business.email)}`,
+    `EMAIL;TYPE=INTERNET,WORK:${esc(business.email)}`,
     `URL:${esc(siteUrl)}`,
     `ADR;TYPE=WORK:;;${esc(business.address)};${esc(city)};${esc(state)};${esc(zip)};USA`,
     `NOTE:${esc(

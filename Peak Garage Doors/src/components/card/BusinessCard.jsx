@@ -100,8 +100,17 @@ export default function BusinessCard({ card }) {
                 <a href={toTel(business.phone)}>{business.phone}</a>
               </li>
             )}
+            {card.email && (
+              <li>
+                <span>Email</span>
+                <a href={`mailto:${card.email}`}>
+                  {card.email.split('@')[0]}@<wbr />
+                  {card.email.split('@')[1]}
+                </a>
+              </li>
+            )}
             <li>
-              <span>Email</span>
+              <span>{card.email ? 'Office' : 'Email'}</span>
               {/* <wbr> lets a long email wrap after the @ instead of mid-word */}
               <a href={`mailto:${business.email}`}>
                 {business.email.split('@')[0]}@<wbr />

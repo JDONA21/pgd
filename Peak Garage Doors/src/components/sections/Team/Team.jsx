@@ -43,6 +43,19 @@ export default function Team() {
                   )}
                   </div>
                 )}
+                {m.email && (
+                  <a href={`mailto:${m.email}`} className="team-email" aria-label={`Email ${m.name} at ${m.email}`}>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <rect x="2" y="4" width="20" height="16" rx="2" />
+                      <path d="m22 7-10 6L2 7" />
+                    </svg>
+                    {/* <wbr> lets a long email wrap after the @ instead of mid-word */}
+                    <span>
+                      {m.email.split('@')[0]}@<wbr />
+                      {m.email.split('@')[1]}
+                    </span>
+                  </a>
+                )}
               </div>
             </article>
           ))}

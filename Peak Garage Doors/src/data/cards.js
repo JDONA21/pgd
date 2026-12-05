@@ -41,6 +41,7 @@ export function getCard(slug = '') {
     title: person.role,
     note: person.note || '',
     phone,
+    email: person.email || '',
     canText: Boolean(person.text) || phone === business.phone,
     usesOfficeLine: !person.phone,
   };
