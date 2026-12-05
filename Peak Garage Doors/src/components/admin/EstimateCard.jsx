@@ -1,0 +1,103 @@
+import { useState } from 'react';
+import { estimateStatuses } from '../../data/estimateStatuses.js';
+import { toTel, toSms } from '../../utils/phone.js';
+
+const formatTime = (iso) =>
+  new Date(iso).toLocaleString('en-US', {
+    timeZone: 'America/Denver',
+    month: 'short',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+  });
+
+/** One estimate request on the admin page: contact info, status and notes. */
+export default function EstimateCard({ estimate, onSave }) {
+  const [notes, setNotes] = useState(estimate.notes || '');
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+
+  const notesChanged = notes.trim() !== (estimate.notes || '');
+
+  const save = async (changes) => {
+    setSaving(true);
+    setError('');
+    try {
+      await onSave(estimate.id, changes);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <li className={`admin-card status-${estimate.status}`}>
+      <div className="admin-card-top">
+        <div>
+          <p className="admin-card-meta">
+            #{estimate.id} · {formatTime(estimate.created_at)}
+          </p>
+          <h2 className="admin-card-name">{estimate.name}</h2>
+          <p className="admin-card-service">{estimate.service}</p>
+        </div>
+        <label className="admin-status">
+          <span className="admin-sr-only">Status for #{estimate.id}</span>
+          <select
+            value={estimate.status}
+            disabled={saving}
+            onChange={(e) => save({ status: e.target.value })}
+          >
+            {estimateStatuses.map((s) => (
+              <option key={s.id} value={s.id}>{s.label}</option>
+            ))}
+          </select>
+        </label>
+      </div>
+
+      {!estimate.emailed && (
+        <p className="admin-warning">The email for this request did not send. Reach out to them directly.</p>
+      )}
+
+      <div className="admin-contact">
+        <a href={toTel(estimate.phone)}>Call {estimate.phone}</a>
+        <a href={toSms(estimate.phone)}>Text</a>
+        {estimate.email && <a href={`mailto:${estimate.email}`}>{estimate.email}</a>}
+      </div>
+
+      {estimate.message && <p className="admin-message">{estimate.message}</p>}
+      {estimate.photo_count > 0 && (
+        <p className="admin-small">
+          {estimate.photo_count} photo{estimate.photo_count > 1 ? 's' : ''} attached to the email
+        </p>
+      )}
+
+      <label className="admin-notes">
+        <span>Notes (only the team sees these)</span>
+        <textarea
+          value={notes}
+          maxLength={5000}
+          rows={2}
+          placeholder="e.g. Called, coming Friday 9am"
+          onChange={(e) => setNotes(e.target.value)}
+        />
+      </label>
+      <div className="admin-card-bottom">
+        <p className="admin-small">
+          {estimate.updated_by
+            ? `Updated by ${estimate.updated_by}, ${formatTime(estimate.updated_at)}`
+            : 'Not updated yet'}
+        </p>
+        <button
+          type="button"
+          className="btn btn-primary admin-save"
+          disabled={!notesChanged || saving}
+          onClick={() => save({ notes })}
+        >
+          {saving ? 'Saving…' : 'Save notes'}
+        </button>
+      </div>
+      {error && <p className="admin-error" role="alert">{error}</p>}
+    </li>
+  );
+}

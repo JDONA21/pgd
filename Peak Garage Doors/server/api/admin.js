@@ -1,0 +1,81 @@
+// Admin API: /api/admin/...  Only for the people in ADMIN_EMAILS.
+// Every route below goes through requireAdmin first, like router.use(requireAdmin) in Express.
+//
+//   GET   /api/admin/me                  who is signed in
+//   GET   /api/admin/estimates           estimate requests, newest first (?status=new to filter)
+//   GET   /api/admin/estimates/:id       one request
+//   PATCH /api/admin/estimates/:id       change its status and notes
+import { Hono } from "hono";
+import requireAdmin from "#middleware/requireAdmin";
+import { statusIds } from "../../src/data/estimateStatuses.js";
+import {
+  listEstimates,
+  countEstimatesByStatus,
+  getEstimate,
+  updateEstimate,
+} from "#db/queries/estimates";
+
+const router = new Hono();
+export default router;
+
+router.use("*", requireAdmin);
+
+// Admin answers are private: browsers and Cloudflare must never cache them.
+router.use("*", async (c, next) => {
+  await next();
+  c.header("Cache-Control", "no-store");
+});
+
+router.get("/me", (c) => c.json({ ok: true, email: c.get("adminEmail") }));
+
+router.get("/estimates", async (c) => {
+  const status = c.req.query("status") || null;
+  if (status && !statusIds.includes(status)) {
+    return c.json({ ok: false, error: "Unknown status." }, 400);
+  }
+  const [estimates, counts] = await Promise.all([
+    listEstimates(c.env.DB, status),
+    countEstimatesByStatus(c.env.DB),
+  ]);
+  return c.json({ ok: true, estimates, counts });
+});
+
+// Express: req.params.id    Hono: c.req.param("id")
+const readId = (c) => {
+  const id = Number(c.req.param("id"));
+  return Number.isInteger(id) && id > 0 ? id : null;
+};
+
+router.get("/estimates/:id", async (c) => {
+  const id = readId(c);
+  const estimate = id && (await getEstimate(c.env.DB, id));
+  if (!estimate) return c.json({ ok: false, error: "Not found." }, 404);
+  return c.json({ ok: true, estimate });
+});
+
+router.patch("/estimates/:id", async (c) => {
+  const id = readId(c);
+  const current = id && (await getEstimate(c.env.DB, id));
+  if (!current) return c.json({ ok: false, error: "Not found." }, 404);
+
+  const body = await c.req.json().catch(() => null);
+  if (!body) return c.json({ ok: false, error: "Request body is required." }, 400);
+
+  // Only change what was sent; keep the rest as it is.
+  const status = body.status ?? current.status;
+  const notes = body.notes === undefined ? current.notes : String(body.notes);
+  if (!statusIds.includes(status)) {
+    return c.json({ ok: false, error: "Unknown status." }, 400);
+  }
+  if (notes && notes.length > 5000) {
+    return c.json({ ok: false, error: "Notes are too long (5,000 characters max)." }, 400);
+  }
+
+  const estimate = await updateEstimate(
+    c.env.DB,
+    id,
+    { status, notes: notes?.trim() },
+    c.get("adminEmail"),
+  );
+  return c.json({ ok: true, estimate });
+});

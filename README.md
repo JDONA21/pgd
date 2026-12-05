@@ -119,6 +119,29 @@ Local testing uses its own database in `.wrangler/` (ignored by git), so tests n
 
 ---
 
+## Admin page (/admin)
+
+The team's page for estimate requests: see them newest first, filter by status (New, Contacted, Quoted, Won, Lost), change a status, and keep notes. Each change records who made it and when.
+
+**Who can get in.** Only the emails on the admin list. Two locks:
+
+1. **Cloudflare Access** guards `/admin` and `/api/admin` before any code runs. People sign in with a one-time code emailed to them. Add or remove people in Zero Trust > Access > Applications > the app's policy.
+2. **The backend** (`server/middleware/requireAdmin.js`) checks Cloudflare's signed token on every request, and the email against `ADMIN_EMAILS`.
+
+Customers never log in and cannot reach any of it.
+
+**Settings** (Cloudflare Pages > Settings > Variables and Secrets, as **secrets**, for both Production and Preview):
+
+| Name | What it is |
+|---|---|
+| `ADMIN_EMAILS` | Who may use the admin page, separated by commas |
+| `ACCESS_TEAM_DOMAIN` | Your Zero Trust team name, for example `peakgaragedoors` |
+| `ACCESS_AUD` | The Access application's Audience (AUD) tag |
+
+**Testing on your computer.** Access does not run locally. Put `ADMIN_EMAILS` and `ADMIN_DEV_EMAIL` (the same email) in `.dev.vars`, then `npm run preview:full` and open `localhost:8788/admin`. `ADMIN_DEV_EMAIL` only works on localhost; never add it in Cloudflare.
+
+---
+
 ## Git workflow
 
 - `main` always holds a working site.
@@ -143,7 +166,7 @@ Local testing uses its own database in `.wrangler/` (ignored by git), so tests n
 - [x] Estimate requests saved in a database (Cloudflare D1)
 - [x] Our Work page with job photos
 - [ ] Verify the domain in Resend so all addresses receive requests
-- [ ] Admin page to view and update requests
+- [x] Admin page to view and update requests (Cloudflare Access)
 - [ ] Quotes, receipts and warranty tracking
 - [ ] Online payments
 - [ ] Fix footer spacing on phones

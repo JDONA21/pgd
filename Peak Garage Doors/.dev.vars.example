@@ -10,3 +10,16 @@ RESEND_API_KEY=re_your_key_here
 # Who receives estimate requests. Separate several addresses with commas.
 # Until your domain is verified in Resend, only your Resend sign-up address works.
 NOTIFY_EMAIL=peakgaragedoors@outlook.com
+
+# ---- Admin page (/admin) ----
+# Who may use the admin page. Separate several addresses with commas.
+ADMIN_EMAILS=you@example.com
+
+# LOCAL TESTING ONLY: act as if this email is signed in (it must also be in
+# ADMIN_EMAILS). Only works on localhost. NEVER add this one in Cloudflare.
+ADMIN_DEV_EMAIL=you@example.com
+
+# Cloudflare Access settings. Only needed on the live site, where Access does the
+# sign-in. Find them in Zero Trust (see the README's Admin section).
+# ACCESS_TEAM_DOMAIN=yourteam
+# ACCESS_AUD=your-application-audience-tag
