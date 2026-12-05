@@ -42,3 +42,58 @@ export async function markEstimateEmailed(db, id) {
   `;
   await db.prepare(sql).bind(id).run();
 }
+
+// ---- Admin page ----
+
+const ADMIN_COLUMNS = `
+  id, name, phone, email, service, message, photo_count, emailed,
+  status, notes, created_at, updated_at, updated_by
+`;
+
+/** Estimate requests, newest first. Pass a status to see only that stage. */
+export async function listEstimates(db, status = null, limit = 200) {
+  const sql = `
+    SELECT ${ADMIN_COLUMNS}
+    FROM estimates
+    WHERE (?1 IS NULL OR status = ?1)
+    ORDER BY created_at DESC
+    LIMIT ?2
+  `;
+  const { results } = await db.prepare(sql).bind(status, limit).all();
+  return results;
+}
+
+/** How many requests are in each stage, for example { new: 3, won: 1 }. */
+export async function countEstimatesByStatus(db) {
+  const sql = `
+    SELECT status, COUNT(*) AS count
+    FROM estimates
+    GROUP BY status
+  `;
+  const { results } = await db.prepare(sql).all();
+  return Object.fromEntries(results.map((r) => [r.status, r.count]));
+}
+
+/** One estimate request, or null. */
+export async function getEstimate(db, id) {
+  const sql = `
+    SELECT ${ADMIN_COLUMNS}
+    FROM estimates
+    WHERE id = ?
+  `;
+  return db.prepare(sql).bind(id).first();
+}
+
+/** Saves a new status and notes, and records who made the change and when. */
+export async function updateEstimate(db, id, { status, notes }, updatedBy) {
+  const sql = `
+    UPDATE estimates
+    SET status = ?, notes = ?, updated_at = ?, updated_by = ?
+    WHERE id = ?
+  `;
+  await db
+    .prepare(sql)
+    .bind(status, notes || null, new Date().toISOString(), updatedBy, id)
+    .run();
+  return getEstimate(db, id);
+}
