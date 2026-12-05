@@ -1,0 +1,58 @@
+/* Admin page (/admin). Phone-first: techs check requests from the truck. */
+.admin-page { min-height: 100vh; background: var(--gray); color: var(--text); }
+.admin-wrap { max-width: 880px; margin: 0 auto; padding-left: 16px; padding-right: 16px; }
+
+.admin-header { background: var(--navy); color: #fff; border-bottom: 3px solid var(--accent); }
+.admin-header-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding-top: 10px; padding-bottom: 10px; }
+.admin-brand { display: flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; font-weight: 700; }
+.admin-brand img { height: 40px; width: auto; display: block; }
+.admin-brand span { border-left: 1px solid var(--navy-line); padding-left: 10px; color: var(--accent-light); }
+.admin-user { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; font-size: 14px; color: var(--on-dark); }
+.admin-user strong { color: #fff; font-weight: 600; word-break: break-all; }
+.admin-user a { color: #fff; }
+
+.admin-main { padding-top: 24px; padding-bottom: 48px; }
+.admin-title-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.admin-title-row h1 { font-size: 24px; margin: 0; }
+.admin-refresh { font: inherit; font-size: 14px; font-weight: 600; padding: 8px 14px; border-radius: 8px; border: 1.5px solid var(--border); background: #fff; color: var(--navy); cursor: pointer; }
+
+.admin-tabs { display: flex; gap: 6px; overflow-x: auto; margin: 16px 0; padding-bottom: 4px; }
+.admin-tab { flex: none; font: inherit; font-size: 14px; font-weight: 600; padding: 8px 14px; border-radius: 999px; border: 1.5px solid var(--border); background: #fff; color: var(--navy); cursor: pointer; }
+.admin-tab span { color: var(--muted); font-weight: 500; margin-left: 2px; }
+.admin-tab.active { background: var(--navy); border-color: var(--navy); color: #fff; }
+.admin-tab.active span { color: var(--on-dark); }
+
+.admin-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.admin-card { background: #fff; border-radius: 10px; border: 1px solid #E2E6EC; border-left: 5px solid var(--border); padding: 16px; }
+.admin-card.status-new { border-left-color: var(--accent); }
+.admin-card.status-contacted { border-left-color: #2563EB; }
+.admin-card.status-quoted { border-left-color: #7C3AED; }
+.admin-card.status-won { border-left-color: #16A34A; }
+.admin-card.status-lost { border-left-color: #9CA3AF; }
+
+.admin-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.admin-card-meta { font-size: 13px; color: var(--muted); }
+.admin-card-name { font-size: 19px; margin: 2px 0 0; }
+.admin-card-service { color: var(--accent-dark); font-weight: 600; font-size: 15px; }
+.admin-status select { font: inherit; font-size: 15px; font-weight: 600; padding: 8px 10px; border-radius: 8px; border: 1.5px solid var(--border); background: #fff; color: var(--navy); }
+
+.admin-warning { margin-top: 10px; padding: 8px 12px; border-radius: 8px; background: #FEF3C7; color: #92400E; font-size: 14px; font-weight: 600; }
+.admin-contact { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.admin-contact a { font-size: 14px; font-weight: 600; padding: 7px 12px; border-radius: 8px; background: var(--accent-soft); color: var(--accent-dark); text-decoration: none; word-break: break-all; }
+.admin-message { margin-top: 12px; white-space: pre-wrap; font-size: 15px; line-height: 1.5; background: var(--gray); border-radius: 8px; padding: 10px 12px; }
+.admin-small { font-size: 13px; color: var(--muted); margin-top: 6px; }
+
+.admin-notes { display: block; margin-top: 12px; }
+.admin-notes span { display: block; font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+.admin-notes textarea { width: 100%; box-sizing: border-box; font: inherit; font-size: 15px; padding: 8px 10px; border-radius: 8px; border: 1.5px solid var(--border); resize: vertical; }
+.admin-card-bottom { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; }
+.admin-card-bottom .admin-small { margin-top: 0; }
+.admin-save { padding: 8px 16px; font-size: 14px; }
+.admin-save:disabled { opacity: .45; cursor: default; }
+
+.admin-error { color: #B91C1C; font-weight: 600; font-size: 14px; margin-top: 8px; }
+.admin-empty { color: var(--muted); padding: 32px 0; text-align: center; }
+.admin-blocked { background: #fff; border-radius: 12px; padding: 32px 24px; text-align: center; max-width: 420px; margin: 40px auto; }
+.admin-blocked h1 { font-size: 22px; margin: 0 0 8px; }
+.admin-blocked p { color: var(--muted); margin-bottom: 16px; }
+.admin-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
