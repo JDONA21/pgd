@@ -60,6 +60,7 @@ export default function AdminPage() {
             {/* `end` keeps Estimates from looking active on /admin/quotes */}
             <NavLink to="/admin" end>Estimates</NavLink>
             <NavLink to="/admin/quotes">Quotes</NavLink>
+            <NavLink to="/admin/schedule">Schedule</NavLink>
           </nav>
         )}
       </header>

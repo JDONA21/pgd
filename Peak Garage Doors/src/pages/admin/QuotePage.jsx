@@ -438,6 +438,12 @@ function QuoteEditor({ quoteId, estimateId }) {
               Preview email
             </button>
           )}
+          {(saved?.status === 'sent' || saved?.status === 'accepted') && (
+            <>
+              <Link to={`/admin/schedule/new?quote=${saved.id}`} className="admin-button-light">Schedule job</Link>
+              <Link to={`/admin/schedule/orders/new?quote=${saved.id}`} className="admin-button-light">Order material</Link>
+            </>
+          )}
           {saved?.status === 'sent' && (
             <>
               <button type="button" className="admin-button-light" onClick={mark('accepted')} disabled={Boolean(busy)}>Mark accepted</button>

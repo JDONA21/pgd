@@ -58,3 +58,43 @@ export const setQuoteStatus = (id, status) =>
   request(`/quotes/${id}/status`, { method: 'PATCH', body: JSON.stringify({ status }) });
 
 export const deleteQuote = (id) => request(`/quotes/${id}`, { method: 'DELETE' });
+
+// ---- Schedule ----
+
+export const getJobs = (from, to, assigned) => {
+  const params = new URLSearchParams({ from, to });
+  if (assigned) params.set('assigned', assigned);
+  return request(`/jobs?${params}`);
+};
+
+export const getJob = (id) => request(`/jobs/${id}`);
+
+export const createJob = (job) => request('/jobs', { method: 'POST', body: JSON.stringify(job) });
+
+export const saveJob = (id, job) =>
+  request(`/jobs/${id}`, { method: 'PUT', body: JSON.stringify(job) });
+
+export const setJobStatus = (id, status) =>
+  request(`/jobs/${id}/status`, { method: 'PATCH', body: JSON.stringify({ status }) });
+
+export const deleteJob = (id) => request(`/jobs/${id}`, { method: 'DELETE' });
+
+// ---- Material orders ----
+
+export const getOrders = (from, to, status) => {
+  const params = new URLSearchParams({ from, to });
+  if (status) params.set('status', status);
+  return request(`/orders?${params}`);
+};
+
+export const getOrder = (id) => request(`/orders/${id}`);
+
+export const createOrder = (order) => request('/orders', { method: 'POST', body: JSON.stringify(order) });
+
+export const saveOrder = (id, order) =>
+  request(`/orders/${id}`, { method: 'PUT', body: JSON.stringify(order) });
+
+export const setOrderStatus = (id, status) =>
+  request(`/orders/${id}/status`, { method: 'PATCH', body: JSON.stringify({ status }) });
+
+export const deleteOrder = (id) => request(`/orders/${id}`, { method: 'DELETE' });

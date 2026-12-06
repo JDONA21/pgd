@@ -6,9 +6,13 @@
 //   GET   /api/admin/estimates/:id       one request
 //   PATCH /api/admin/estimates/:id       change its status and notes
 //   /api/admin/quotes/...                quotes (see server/api/quotes.js)
+//   /api/admin/jobs/...                  the job schedule (see server/api/jobs.js)
+//   /api/admin/orders/...                material orders (see server/api/orders.js)
 import { Hono } from "hono";
 import requireAdmin from "#middleware/requireAdmin";
 import quotesRouter from "#api/quotes";
+import jobsRouter from "#api/jobs";
+import ordersRouter from "#api/orders";
 import { statusIds } from "../../src/data/estimateStatuses.js";
 import {
   listEstimates,
@@ -31,6 +35,8 @@ router.use("*", async (c, next) => {
 // Quotes get their own file. Mounted after requireAdmin, so they're protected too.
 // Express: router.use("/quotes", quotesRouter)
 router.route("/quotes", quotesRouter);
+router.route("/jobs", jobsRouter);
+router.route("/orders", ordersRouter);
 
 router.get("/me", (c) => c.json({ ok: true, email: c.get("adminEmail") }));
 

@@ -85,6 +85,9 @@ export default function EstimateCard({ estimate, onSave }) {
           <Link to={`/admin/quotes/new?estimate=${estimate.id}`} className="admin-button-light">
             Create quote
           </Link>
+          <Link to={`/admin/schedule/new?estimate=${estimate.id}`} className="admin-button-light">
+            Schedule
+          </Link>
           <button
             type="button"
             className="btn btn-primary admin-save"
