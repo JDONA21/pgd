@@ -6,12 +6,13 @@
 //   GET   /api/admin/estimates/:id       one request
 //   PATCH /api/admin/estimates/:id       change its status and notes
 //   GET   /api/admin/estimates/:id/photos/:n   one of the customer's photos (n = 1, 2, 3...)
+//   DELETE /api/admin/estimates/:id      delete a request marked Lost (and its photos)
 //   /api/admin/quotes/...                quotes (see server/api/quotes.js)
 //   /api/admin/jobs/...                  the job schedule (see server/api/jobs.js)
 //   /api/admin/orders/...                material orders (see server/api/orders.js)
 import { Hono } from "hono";
 import requireAdmin from "#middleware/requireAdmin";
-import { photoKey } from "#utils/photoStore";
+import { photoKey, deletePhotos } from "#utils/photoStore";
 import quotesRouter from "#api/quotes";
 import jobsRouter from "#api/jobs";
 import ordersRouter from "#api/orders";
@@ -21,6 +22,7 @@ import {
   countEstimatesByStatus,
   getEstimate,
   updateEstimate,
+  deleteEstimate,
 } from "#db/queries/estimates";
 
 const router = new Hono();
@@ -81,6 +83,24 @@ router.get("/estimates/:id/photos/:n", async (c) => {
   return new Response(photo.body, {
     headers: { "Content-Type": photo.httpMetadata?.contentType || "image/jpeg" },
   });
+});
+
+// Only requests marked Lost can be deleted, so a real lead can't be removed by one wrong tap.
+router.delete("/estimates/:id", async (c) => {
+  const id = readId(c);
+  const estimate = id && (await getEstimate(c.env.DB, id));
+  if (!estimate) return c.json({ ok: false, error: "Not found." }, 404);
+  if (estimate.status !== "lost") {
+    return c.json({ ok: false, error: "Mark it Lost first, then delete it." }, 400);
+  }
+  if (estimate.photos_stored && c.env.PHOTOS) {
+    // If storage is down, still delete the request; the photos would just stay unseen
+    await deletePhotos(c.env.PHOTOS, id, estimate.photos_stored).catch((err) =>
+      console.error(`Could not delete photos of estimate ${id}:`, err),
+    );
+  }
+  await deleteEstimate(c.env.DB, id);
+  return c.json({ ok: true });
 });
 
 router.patch("/estimates/:id", async (c) => {
