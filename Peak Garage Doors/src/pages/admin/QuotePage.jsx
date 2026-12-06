@@ -407,7 +407,7 @@ function QuoteEditor({ quoteId, estimateId }) {
       {/* "Are you sure?" step before deleting */}
       {confirm === 'delete' && (
         <div className="admin-confirm">
-          <p>Delete this draft? This can't be undone.</p>
+          <p>Delete quote #{saved?.id}? This can't be undone.</p>
           <div className="admin-actions">
             <button type="button" className="btn btn-primary admin-save admin-danger" onClick={remove}>Delete</button>
             <button type="button" className="admin-button-light" onClick={() => setConfirm('')}>Cancel</button>
@@ -447,8 +447,10 @@ function QuoteEditor({ quoteId, estimateId }) {
           {closed && (
             <button type="button" className="admin-button-light" onClick={mark('sent')} disabled={Boolean(busy)}>Reopen</button>
           )}
-          {saved?.status === 'draft' && (
-            <button type="button" className="admin-link-danger" onClick={() => setConfirm('delete')} disabled={Boolean(busy)}>Delete draft</button>
+          {(saved?.status === 'draft' || saved?.status === 'declined') && (
+            <button type="button" className="admin-link-danger" onClick={() => setConfirm('delete')} disabled={Boolean(busy)}>
+              {saved.status === 'draft' ? 'Delete draft' : 'Delete quote'}
+            </button>
           )}
         </div>
       )}
