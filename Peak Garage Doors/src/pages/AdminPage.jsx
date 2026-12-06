@@ -1,52 +1,31 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router';
-import { estimateStatuses } from '../data/estimateStatuses.js';
-import { getMe, getEstimates, updateEstimate } from '../services/admin.js';
-import EstimateCard from '../components/admin/EstimateCard.jsx';
+import { Link, NavLink, Outlet } from 'react-router';
+import { getMe } from '../services/admin.js';
 import '../components/admin/Admin.css';
 
-// Admin page (/admin): estimate requests for the team.
+// Admin area (/admin/...): the frame around every admin screen.
 // Cloudflare Access signs people in before this page even loads; the backend
 // checks again on every request. This page holds no data of its own.
+// The screen inside (estimates, quotes...) shows in <Outlet />, like the site's Layout.
 export default function AdminPage() {
   const [email, setEmail] = useState('');
-  const [filter, setFilter] = useState(''); // '' = all
-  const [estimates, setEstimates] = useState([]);
-  const [counts, setCounts] = useState({});
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null); // { message, status }
+  const [blocked, setBlocked] = useState(null); // { message, status } when not allowed in
 
-  const [reloadKey, setReloadKey] = useState(0); // bump to fetch the list again
-
-  // Fetch who's signed in and the list whenever the filter changes or a reload is asked for.
-  // Loading is switched on by whoever asks (tab click, Refresh), not here.
   useEffect(() => {
-    let current = true; // false once a newer fetch starts, so a slow old answer is ignored
-    Promise.all([getMe(), getEstimates(filter)])
-      .then(([me, data]) => {
-        if (!current) return;
-        setEmail(me.email);
-        setEstimates(data.estimates);
-        setCounts(data.counts);
-        setError(null);
-      })
+    let current = true;
+    getMe()
+      .then((me) => current && setEmail(me.email))
       .catch((err) => {
-        if (current) setError({ message: err.message, status: err.status });
-      })
-      .finally(() => {
-        if (current) setLoading(false);
+        if (current && (err.status === 401 || err.status === 403)) {
+          setBlocked({ message: err.message, status: err.status });
+        }
       });
     return () => {
       current = false;
     };
-  }, [filter, reloadKey]);
+  }, []);
 
-  const reload = () => {
-    setLoading(true);
-    setReloadKey((k) => k + 1);
-  };
-
-  // Keep the admin page out of search engines, and give the tab its own title
+  // Keep the admin pages out of search engines, and give the tab its own title
   useEffect(() => {
     const homeTitle = document.title;
     document.title = 'Admin | Peak Garage Doors';
@@ -59,19 +38,6 @@ export default function AdminPage() {
       robots.remove();
     };
   }, []);
-
-  const save = async (id, changes) => {
-    const { estimate } = await updateEstimate(id, changes);
-    // A status change can move it out of the current filter, so reload the list and counts
-    if (changes.status !== undefined) {
-      setReloadKey((k) => k + 1);
-    } else {
-      setEstimates((list) => list.map((e) => (e.id === id ? estimate : e)));
-    }
-  };
-
-  const total = Object.values(counts).reduce((a, b) => a + b, 0);
-  const tabs = [{ id: '', label: 'All', count: total }, ...estimateStatuses.map((s) => ({ ...s, count: counts[s.id] || 0 }))];
 
   return (
     <div className="admin-page">
@@ -89,61 +55,24 @@ export default function AdminPage() {
             </div>
           )}
         </div>
+        {!blocked && (
+          <nav className="admin-wrap admin-nav" aria-label="Admin">
+            {/* `end` keeps Estimates from looking active on /admin/quotes */}
+            <NavLink to="/admin" end>Estimates</NavLink>
+            <NavLink to="/admin/quotes">Quotes</NavLink>
+          </nav>
+        )}
       </header>
 
       <main className="admin-wrap admin-main">
-        {error?.status === 401 || error?.status === 403 ? (
+        {blocked ? (
           <div className="admin-blocked">
-            <h1>{error.status === 403 ? 'No access' : 'Please sign in'}</h1>
-            <p>{error.message}</p>
+            <h1>{blocked.status === 403 ? 'No access' : 'Please sign in'}</h1>
+            <p>{blocked.message}</p>
             <button type="button" className="btn btn-primary" onClick={() => window.location.reload()}>Reload</button>
           </div>
         ) : (
-          <>
-            <div className="admin-title-row">
-              <h1>Estimate requests</h1>
-              <button
-                type="button"
-                className="admin-refresh"
-                onClick={reload}
-                disabled={loading}
-              >
-                {loading ? 'Loading…' : 'Refresh'}
-              </button>
-            </div>
-
-            <div className="admin-tabs" role="tablist" aria-label="Filter by status">
-              {tabs.map((t) => (
-                <button
-                  key={t.id || 'all'}
-                  type="button"
-                  role="tab"
-                  aria-selected={filter === t.id}
-                  className={`admin-tab${filter === t.id ? ' active' : ''}`}
-                  onClick={() => {
-                    if (t.id === filter) return;
-                    setLoading(true);
-                    setFilter(t.id);
-                  }}
-                >
-                  {t.label} <span>{t.count}</span>
-                </button>
-              ))}
-            </div>
-
-            {error && <p className="admin-error" role="alert">{error.message}</p>}
-
-            {!loading && !error && estimates.length === 0 && (
-              <p className="admin-empty">No {filter ? `${filter} ` : ''}requests yet.</p>
-            )}
-
-            <ul className="admin-list">
-              {estimates.map((e) => (
-                // key includes updated_at so the notes box resets after a save from elsewhere
-                <EstimateCard key={`${e.id}-${e.updated_at}`} estimate={e} onSave={save} />
-              ))}
-            </ul>
-          </>
+          <Outlet />
         )}
       </main>
     </div>

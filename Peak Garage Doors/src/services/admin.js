@@ -33,3 +33,28 @@ export const getEstimates = (status) =>
 
 export const updateEstimate = (id, changes) =>
   request(`/estimates/${id}`, { method: 'PATCH', body: JSON.stringify(changes) });
+
+export const getEstimate = (id) => request(`/estimates/${id}`);
+
+// ---- Quotes ----
+
+export const getQuotes = (status) =>
+  request(`/quotes${status ? `?status=${encodeURIComponent(status)}` : ''}`);
+
+export const getQuote = (id) => request(`/quotes/${id}`);
+
+export const createQuote = (quote) =>
+  request('/quotes', { method: 'POST', body: JSON.stringify(quote) });
+
+export const saveQuote = (id, quote) =>
+  request(`/quotes/${id}`, { method: 'PUT', body: JSON.stringify(quote) });
+
+export const previewQuote = (quote) =>
+  request('/quotes/preview', { method: 'POST', body: JSON.stringify(quote) });
+
+export const sendQuote = (id) => request(`/quotes/${id}/send`, { method: 'POST' });
+
+export const setQuoteStatus = (id, status) =>
+  request(`/quotes/${id}/status`, { method: 'PATCH', body: JSON.stringify({ status }) });
+
+export const deleteQuote = (id) => request(`/quotes/${id}`, { method: 'DELETE' });

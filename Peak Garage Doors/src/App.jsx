@@ -8,6 +8,9 @@ import NotFoundPage from './pages/NotFoundPage.jsx';
 const WorkPage = lazy(() => import('./pages/WorkPage.jsx'));
 const CardPage = lazy(() => import('./pages/CardPage.jsx'));
 const AdminPage = lazy(() => import('./pages/AdminPage.jsx'));
+const EstimatesPage = lazy(() => import('./pages/admin/EstimatesPage.jsx'));
+const QuotesPage = lazy(() => import('./pages/admin/QuotesPage.jsx'));
+const QuotePage = lazy(() => import('./pages/admin/QuotePage.jsx'));
 
 // Shown for a moment while a page above downloads
 const cardLoading = <div style={{ background: 'var(--navy)', minHeight: '100vh' }} />;
@@ -32,8 +35,13 @@ export default function App() {
       <Route path="/card" element={<Suspense fallback={cardLoading}><CardPage /></Suspense>} />
       <Route path="/card/:slug" element={<Suspense fallback={cardLoading}><CardPage /></Suspense>} />
 
-      {/* Admin: its own header, locked by Cloudflare Access */}
-      <Route path="/admin" element={<Suspense fallback={null}><AdminPage /></Suspense>} />
+      {/* Admin: its own header, locked by Cloudflare Access (/admin and /admin/*) */}
+      <Route path="/admin" element={<Suspense fallback={null}><AdminPage /></Suspense>}>
+        <Route index element={<Suspense fallback={null}><EstimatesPage /></Suspense>} />
+        <Route path="quotes" element={<Suspense fallback={null}><QuotesPage /></Suspense>} />
+        <Route path="quotes/new" element={<Suspense fallback={null}><QuotePage /></Suspense>} />
+        <Route path="quotes/:id" element={<Suspense fallback={null}><QuotePage /></Suspense>} />
+      </Route>
     </Routes>
   );
 }

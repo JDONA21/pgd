@@ -5,8 +5,10 @@
 //   GET   /api/admin/estimates           estimate requests, newest first (?status=new to filter)
 //   GET   /api/admin/estimates/:id       one request
 //   PATCH /api/admin/estimates/:id       change its status and notes
+//   /api/admin/quotes/...                quotes (see server/api/quotes.js)
 import { Hono } from "hono";
 import requireAdmin from "#middleware/requireAdmin";
+import quotesRouter from "#api/quotes";
 import { statusIds } from "../../src/data/estimateStatuses.js";
 import {
   listEstimates,
@@ -25,6 +27,10 @@ router.use("*", async (c, next) => {
   await next();
   c.header("Cache-Control", "no-store");
 });
+
+// Quotes get their own file. Mounted after requireAdmin, so they're protected too.
+// Express: router.use("/quotes", quotesRouter)
+router.route("/quotes", quotesRouter);
 
 router.get("/me", (c) => c.json({ ok: true, email: c.get("adminEmail") }));
 
