@@ -48,6 +48,18 @@ export async function markPhotosStored(db, id, count) {
   await db.prepare("UPDATE estimates SET photos_stored = ? WHERE id = ?").bind(count, id).run();
 }
 
+/**
+ * Deletes an estimate request. Quotes and jobs made from it are kept;
+ * they just stop pointing to it (all in one transaction).
+ */
+export async function deleteEstimate(db, id) {
+  await db.batch([
+    db.prepare("UPDATE quotes SET estimate_id = NULL WHERE estimate_id = ?").bind(id),
+    db.prepare("UPDATE jobs SET estimate_id = NULL WHERE estimate_id = ?").bind(id),
+    db.prepare("DELETE FROM estimates WHERE id = ?").bind(id),
+  ]);
+}
+
 // ---- Admin page ----
 
 const ADMIN_COLUMNS = `

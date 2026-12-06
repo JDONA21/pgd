@@ -26,3 +26,9 @@ export async function savePhotos(bucket, estimateId, photos) {
   }
   return saved;
 }
+
+/** Deletes an estimate's saved photos (photo-1 to photo-count). */
+export async function deletePhotos(bucket, estimateId, count) {
+  const keys = Array.from({ length: count }, (_, i) => photoKey(estimateId, i + 1));
+  if (keys.length) await bucket.delete(keys);
+}
