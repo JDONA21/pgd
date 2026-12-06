@@ -1,0 +1,7 @@
+# Email Worker for office@peakgaragedoorsco.com.
+# It's separate from the website (a Pages project): Cloudflare runs it only when
+# an email arrives. Deploy it from the project folder with:
+#   npx wrangler deploy --config workers/office-email/wrangler.toml
+name = "peak-office-email"
+main = "index.js"
+compatibility_date = "2026-12-01"
