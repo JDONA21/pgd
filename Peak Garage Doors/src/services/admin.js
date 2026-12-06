@@ -36,6 +36,8 @@ export const updateEstimate = (id, changes) =>
 
 export const getEstimate = (id) => request(`/estimates/${id}`);
 
+export const deleteEstimate = (id) => request(`/estimates/${id}`, { method: 'DELETE' });
+
 // ---- Quotes ----
 
 export const getQuotes = (status) =>

@@ -6,11 +6,23 @@ import { formatTime } from '../../utils/dates.js';
 import PhotoViewer from './PhotoViewer.jsx';
 
 /** One estimate request on the admin page: contact info, status and notes. */
-export default function EstimateCard({ estimate, onSave }) {
+export default function EstimateCard({ estimate, onSave, onDelete }) {
   const [notes, setNotes] = useState(estimate.notes || '');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [viewing, setViewing] = useState(null); // which photo is open full size
+  const [confirmDelete, setConfirmDelete] = useState(false);
+
+  const remove = async () => {
+    setSaving(true);
+    setError('');
+    try {
+      await onDelete(estimate.id);
+    } catch (err) {
+      setError(err.message);
+      setSaving(false);
+    }
+  };
 
   // Photos saved for this request, served by the admin API (signed-in team only)
   const photos = Array.from({ length: estimate.photos_stored || 0 }, (_, i) => `/api/admin/estimates/${estimate.id}/photos/${i + 1}`);
@@ -126,6 +138,27 @@ export default function EstimateCard({ estimate, onSave }) {
           </button>
         </div>
       </div>
+      {/* Only Lost requests can be deleted, so a real lead can't go by mistake */}
+      {estimate.status === 'lost' && !confirmDelete && (
+        <button type="button" className="admin-link-danger admin-link-inline" onClick={() => setConfirmDelete(true)} disabled={saving}>
+          Delete request
+        </button>
+      )}
+      {confirmDelete && (
+        <div className="admin-confirm">
+          <p>
+            Delete request #{estimate.id} from {estimate.name}
+            {estimate.photos_stored ? ` and its ${estimate.photos_stored} photo${estimate.photos_stored > 1 ? 's' : ''}` : ''}?
+            This can't be undone. Quotes and jobs made from it are kept.
+          </p>
+          <div className="admin-actions">
+            <button type="button" className="btn btn-primary admin-save admin-danger" onClick={remove} disabled={saving}>
+              {saving ? 'Deleting…' : 'Delete'}
+            </button>
+            <button type="button" className="admin-button-light" onClick={() => setConfirmDelete(false)} disabled={saving}>Cancel</button>
+          </div>
+        </div>
+      )}
       {error && <p className="admin-error" role="alert">{error}</p>}
     </li>
   );

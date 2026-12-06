@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { estimateStatuses } from '../../data/estimateStatuses.js';
-import { getEstimates, updateEstimate } from '../../services/admin.js';
+import { getEstimates, updateEstimate, deleteEstimate } from '../../services/admin.js';
 import EstimateCard from '../../components/admin/EstimateCard.jsx';
 
 // /admin: estimate requests from the website, newest first.
@@ -34,6 +34,11 @@ export default function EstimatesPage() {
   const reload = () => {
     setLoading(true);
     setReloadKey((k) => k + 1);
+  };
+
+  const remove = async (id) => {
+    await deleteEstimate(id);
+    setReloadKey((k) => k + 1); // refresh the list and the counts
   };
 
   const save = async (id, changes) => {
@@ -86,7 +91,7 @@ export default function EstimatesPage() {
       <ul className="admin-list">
         {estimates.map((e) => (
           // key includes updated_at so the notes box resets after a save from elsewhere
-          <EstimateCard key={`${e.id}-${e.updated_at}`} estimate={e} onSave={save} />
+          <EstimateCard key={`${e.id}-${e.updated_at}`} estimate={e} onSave={save} onDelete={remove} />
         ))}
       </ul>
     </>
