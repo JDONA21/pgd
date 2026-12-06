@@ -1,0 +1,26 @@
+# Daily reminder email: material arriving today or tomorrow, or late.
+# A separate Worker from the website. Cloudflare runs it on a timer (cron),
+# it reads the same database as the website, and emails the team through Resend.
+#
+# Deploy from the project folder:
+#   npx wrangler deploy --config workers/reminders/wrangler.toml
+# Its secrets (same values as the website's) are set once with:
+#   npx wrangler secret put RESEND_API_KEY --config workers/reminders/wrangler.toml
+#   (and FROM_EMAIL, NOTIFY_EMAIL)
+name = "peak-reminders"
+main = "index.js"
+compatibility_date = "2026-12-01"
+
+# No public web address: this Worker only runs on its timer
+workers_dev = false
+
+[triggers]
+# Every day at 14:00 UTC = 7:00 AM in Colorado in winter (8:00 AM in summer).
+# Cron times are always UTC: minute hour day month weekday.
+crons = ["0 14 * * *"]
+
+# The same database as the website (see the main wrangler.toml)
+[[d1_databases]]
+binding = "DB"
+database_name = "peak-garage-doors-db"
+database_id = "7a9d5fea-4241-4629-bfc9-5429944869ab"
