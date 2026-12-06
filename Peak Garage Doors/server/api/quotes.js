@@ -9,7 +9,7 @@
 //   PUT    /api/admin/quotes/:id         save changes (customer, lines, tax...)
 //   POST   /api/admin/quotes/:id/send    email it to the customer
 //   PATCH  /api/admin/quotes/:id/status  mark accepted or declined
-//   DELETE /api/admin/quotes/:id         delete a draft
+//   DELETE /api/admin/quotes/:id         delete a draft or a declined quote
 import { Hono } from "hono";
 import { quoteStatusIds } from "../../src/data/quoteStatuses.js";
 import { validateQuote } from "#utils/validateQuote";
@@ -154,9 +154,10 @@ router.patch("/:id/status", async (c) => {
 router.delete("/:id", async (c) => {
   const quote = await findQuote(c);
   if (!quote) return notFound(c);
-  // Sent quotes are a record of what the customer was told, so they stay.
-  if (quote.status !== "draft") {
-    return c.json({ ok: false, error: "Only drafts can be deleted." }, 400);
+  // Sent and accepted quotes are a record of what the customer was told or agreed to,
+  // so they stay. Drafts and declined quotes can go.
+  if (quote.status !== "draft" && quote.status !== "declined") {
+    return c.json({ ok: false, error: "Only drafts and declined quotes can be deleted." }, 400);
   }
   await deleteQuote(c.env.DB, quote.id);
   return c.json({ ok: true });
