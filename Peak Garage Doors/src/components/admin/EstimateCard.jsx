@@ -1,15 +1,8 @@
 import { useState } from 'react';
+import { Link } from 'react-router';
 import { estimateStatuses } from '../../data/estimateStatuses.js';
-import { toTel, toSms } from '../../utils/phone.js';
-
-const formatTime = (iso) =>
-  new Date(iso).toLocaleString('en-US', {
-    timeZone: 'America/Denver',
-    month: 'short',
-    day: 'numeric',
-    hour: 'numeric',
-    minute: '2-digit',
-  });
+import { toTel, toSms, formatPhone } from '../../utils/phone.js';
+import { formatTime } from '../../utils/dates.js';
 
 /** One estimate request on the admin page: contact info, status and notes. */
 export default function EstimateCard({ estimate, onSave }) {
@@ -60,7 +53,7 @@ export default function EstimateCard({ estimate, onSave }) {
       )}
 
       <div className="admin-contact">
-        <a href={toTel(estimate.phone)}>Call {estimate.phone}</a>
+        <a href={toTel(estimate.phone)}>Call {formatPhone(estimate.phone)}</a>
         <a href={toSms(estimate.phone)}>Text</a>
         {estimate.email && <a href={`mailto:${estimate.email}`}>{estimate.email}</a>}
       </div>
@@ -88,14 +81,19 @@ export default function EstimateCard({ estimate, onSave }) {
             ? `Updated by ${estimate.updated_by}, ${formatTime(estimate.updated_at)}`
             : 'Not updated yet'}
         </p>
-        <button
-          type="button"
-          className="btn btn-primary admin-save"
-          disabled={!notesChanged || saving}
-          onClick={() => save({ notes })}
-        >
-          {saving ? 'Saving…' : 'Save notes'}
-        </button>
+        <div className="admin-actions">
+          <Link to={`/admin/quotes/new?estimate=${estimate.id}`} className="admin-button-light">
+            Create quote
+          </Link>
+          <button
+            type="button"
+            className="btn btn-primary admin-save"
+            disabled={!notesChanged || saving}
+            onClick={() => save({ notes })}
+          >
+            {saving ? 'Saving…' : 'Save notes'}
+          </button>
+        </div>
       </div>
       {error && <p className="admin-error" role="alert">{error}</p>}
     </li>

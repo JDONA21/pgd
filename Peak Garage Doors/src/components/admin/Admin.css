@@ -56,3 +56,73 @@
 .admin-blocked h1 { font-size: 22px; margin: 0 0 8px; }
 .admin-blocked p { color: var(--muted); margin-bottom: 16px; }
 .admin-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+
+/* ---- Admin menu (Estimates / Quotes) ---- */
+.admin-nav { display: flex; gap: 4px; }
+.admin-nav a { color: var(--on-dark); text-decoration: none; font-weight: 600; font-size: 15px; padding: 10px 14px; border-bottom: 3px solid transparent; margin-bottom: -3px; }
+.admin-nav a.active { color: #fff; border-bottom-color: var(--accent-light); }
+
+/* Light buttons and links */
+.admin-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.admin-button-light { display: inline-block; font: inherit; font-size: 14px; font-weight: 600; padding: 8px 14px; border-radius: 8px; border: 1.5px solid var(--border); background: #fff; color: var(--navy); text-decoration: none; cursor: pointer; }
+.admin-button-light:disabled { opacity: .45; cursor: default; }
+.admin-link-danger { font: inherit; font-size: 14px; font-weight: 600; background: none; border: 0; color: #B91C1C; cursor: pointer; padding: 8px 4px; margin-left: auto; }
+.admin-danger { background: #B91C1C; }
+.admin-danger:hover { background: #991B1B; }
+.admin-back { display: inline-block; font-size: 14px; font-weight: 600; color: var(--muted); text-decoration: none; margin-bottom: 8px; }
+.admin-notice { color: #15803D; font-weight: 600; font-size: 14px; margin-top: 8px; }
+
+/* ---- Quotes list ---- */
+.admin-quote-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; color: inherit; text-decoration: none; }
+.admin-quote-row:hover { border-color: var(--border); }
+.admin-quote-side { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.admin-quote-total { font-size: 18px; font-weight: 700; white-space: nowrap; }
+.admin-card.quote-draft { border-left-color: var(--border); }
+.admin-card.quote-sent { border-left-color: #7C3AED; }
+.admin-card.quote-accepted { border-left-color: #16A34A; }
+.admin-card.quote-declined { border-left-color: #9CA3AF; }
+.admin-badge { font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: #E5E7EB; color: #374151; white-space: nowrap; }
+.admin-badge.quote-sent { background: #EDE9FE; color: #5B21B6; }
+.admin-badge.quote-accepted { background: #DCFCE7; color: #166534; }
+.admin-badge.quote-declined { background: #F3F4F6; color: #6B7280; }
+
+/* ---- Quote editor ---- */
+.admin-quote { border: 0; padding: 0; margin: 12px 0 0; min-width: 0; display: grid; gap: 12px; }
+.admin-section-title { font-size: 16px; margin: 0 0 10px; }
+.admin-ref { margin-top: 12px; background: #fff; border: 1px dashed var(--border); border-radius: 10px; padding: 10px 14px; font-size: 14px; }
+.admin-ref-message { color: var(--muted); white-space: pre-wrap; margin-top: 4px; }
+
+.admin-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; }
+.admin-grid-3 { grid-template-columns: repeat(3, 1fr); margin-top: 16px; }
+.admin-span { grid-column: 1 / -1; }
+.admin-field { display: block; min-width: 0; }
+.admin-field span { display: block; font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+.admin-field input, .admin-field textarea, .admin-line input { width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; padding: 9px 10px; border-radius: 8px; border: 1.5px solid var(--border); background: #fff; color: var(--text); }
+.admin-field textarea { resize: vertical; }
+.admin-quote:disabled input, .admin-quote:disabled textarea { background: var(--gray); color: var(--muted); }
+
+.admin-lines { display: grid; gap: 8px; margin-bottom: 10px; }
+.admin-line { display: grid; grid-template-columns: 1fr 110px 36px; gap: 8px; align-items: center; }
+.admin-line-head span { font-size: 13px; font-weight: 600; color: var(--muted); }
+.admin-line input:last-of-type { text-align: right; }
+.admin-line-remove { font: inherit; font-size: 22px; line-height: 1; width: 36px; height: 40px; border-radius: 8px; border: 1.5px solid var(--border); background: #fff; color: var(--muted); cursor: pointer; }
+.admin-line-remove:disabled { opacity: .35; cursor: default; }
+
+.admin-totals { display: grid; grid-template-columns: 1fr auto; gap: 6px 0; margin: 16px 0 0 auto; max-width: 300px; font-size: 15px; }
+.admin-totals dd { margin: 0; padding-left: 16px; text-align: right; font-variant-numeric: tabular-nums; }
+.admin-totals .admin-total { font-size: 18px; font-weight: 700; border-top: 1.5px solid var(--border); padding-top: 6px; }
+
+.admin-confirm { margin-top: 16px; background: #fff; border: 2px solid var(--accent); border-radius: 10px; padding: 14px 16px; }
+.admin-confirm p { margin-bottom: 10px; }
+.admin-quote-actions { margin-top: 16px; }
+
+@media (max-width: 560px) {
+  .admin-grid, .admin-grid-3 { grid-template-columns: 1fr; }
+  .admin-line { grid-template-columns: 1fr 96px 36px; }
+}
+
+/* Military discount helper inside the quote form */
+.admin-mil { margin-top: 12px; padding: 12px 14px; border-radius: 10px; background: var(--accent-soft); border: 1px solid #FBD5BD; display: grid; gap: 10px; }
+.admin-mil-modes { display: flex; gap: 6px; }
+.admin-mil .admin-small { margin: 0; color: var(--text); }
+.admin-link-inline { margin-left: 0; }
