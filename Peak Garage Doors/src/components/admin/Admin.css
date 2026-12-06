@@ -208,3 +208,18 @@
 .admin-window-picks .admin-tab { padding: 7px 12px; }
 .admin-window-other { max-width: 240px; }
 .admin-window .admin-small { margin: 0; font-weight: 700; color: var(--accent-dark); }
+
+/* ---- Customer photos on estimate cards ---- */
+.admin-photos { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.admin-photo { padding: 0; border: 1.5px solid var(--border); border-radius: 8px; overflow: hidden; width: 84px; height: 84px; background: var(--gray); cursor: zoom-in; }
+.admin-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+.admin-viewer { position: fixed; inset: 0; z-index: 100; background: rgba(10, 19, 32, .92); display: flex; align-items: center; justify-content: center; padding: 56px 12px; }
+.admin-viewer-figure { margin: 0; max-width: 100%; max-height: 100%; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.admin-viewer-figure img { max-width: 100%; max-height: calc(100vh - 140px); border-radius: 8px; display: block; }
+.admin-viewer-figure figcaption { color: #fff; font-size: 14px; }
+.admin-viewer-btn { position: absolute; width: 48px; height: 48px; border-radius: 999px; border: 0; background: rgba(255, 255, 255, .15); color: #fff; font-size: 30px; line-height: 1; cursor: pointer; }
+.admin-viewer-btn:hover { background: rgba(255, 255, 255, .3); }
+.admin-viewer-close { top: 12px; right: 12px; }
+.admin-viewer-prev { left: 8px; top: 50%; transform: translateY(-50%); }
+.admin-viewer-next { right: 8px; top: 50%; transform: translateY(-50%); }

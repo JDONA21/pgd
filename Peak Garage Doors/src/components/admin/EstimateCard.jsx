@@ -1,14 +1,24 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Link } from 'react-router';
 import { estimateStatuses } from '../../data/estimateStatuses.js';
 import { toTel, toSms, formatPhone } from '../../utils/phone.js';
 import { formatTime } from '../../utils/dates.js';
+import PhotoViewer from './PhotoViewer.jsx';
 
 /** One estimate request on the admin page: contact info, status and notes. */
 export default function EstimateCard({ estimate, onSave }) {
   const [notes, setNotes] = useState(estimate.notes || '');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const [viewing, setViewing] = useState(null); // which photo is open full size
+
+  // Photos saved for this request, served by the admin API (signed-in team only)
+  const photos = Array.from({ length: estimate.photos_stored || 0 }, (_, i) => `/api/admin/estimates/${estimate.id}/photos/${i + 1}`);
+  const closeViewer = useCallback(() => setViewing(null), []);
+  const movePhoto = useCallback(
+    (step) => setViewing((i) => (i + step + photos.length) % photos.length),
+    [photos.length],
+  );
 
   const notesChanged = notes.trim() !== (estimate.notes || '');
 
@@ -59,10 +69,28 @@ export default function EstimateCard({ estimate, onSave }) {
       </div>
 
       {estimate.message && <p className="admin-message">{estimate.message}</p>}
-      {estimate.photo_count > 0 && (
-        <p className="admin-small">
-          {estimate.photo_count} photo{estimate.photo_count > 1 ? 's' : ''} attached to the email
-        </p>
+      {estimate.photos_stored > 0 ? (
+        <div className="admin-photos">
+          {photos.map((src, i) => (
+            <button key={src} type="button" className="admin-photo" onClick={() => setViewing(i)} aria-label={`Open photo ${i + 1}`}>
+              <img src={src} alt="" loading="lazy" />
+            </button>
+          ))}
+        </div>
+      ) : (
+        estimate.photo_count > 0 && (
+          <p className="admin-small">
+            {estimate.photo_count} photo{estimate.photo_count > 1 ? 's' : ''} attached to the email
+          </p>
+        )
+      )}
+      {viewing !== null && (
+        <PhotoViewer
+          photos={photos}
+          index={viewing}
+          onClose={closeViewer}
+          onMove={movePhoto}
+        />
       )}
 
       <label className="admin-notes">
