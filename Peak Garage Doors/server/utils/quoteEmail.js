@@ -3,7 +3,9 @@
 import { business } from "../../src/data/business.js";
 import { formatMoney } from "../../src/utils/money.js";
 
-// The logo is a PNG on the live site: many email apps (like Outlook) can't show .webp
+// The logo is a PNG on the live site: many email apps (like Outlook) can't show .webp.
+// Its navy background is part of the picture, so it still shows when a phone's
+// dark mode recolors the email (apps recolor backgrounds, never pictures).
 const LOGO_URL = "https://peakgaragedoorsco.com/email-logo.png";
 
 const esc = (s) =>
@@ -101,7 +103,7 @@ function toHtml(q) {
 
   return `<div style="font-family:Arial,sans-serif;font-size:15px;color:#0F1B2D;max-width:560px;margin:0 auto">
   <div style="background:#0F1B2D;color:#fff;padding:18px 20px;border-bottom:4px solid #C2410C">
-    <img src="${LOGO_URL}" alt="${esc(business.name)}" width="151" height="64" style="display:block;border:0;height:64px;width:151px">
+    <img src="${LOGO_URL}" alt="${esc(business.name)}" width="179" height="92" style="display:block;border:0;height:92px;width:179px">
     <div style="font-size:13px;color:#C9D2DE;margin-top:6px">${esc(business.tagline)}</div>
   </div>
   <div style="padding:20px">
