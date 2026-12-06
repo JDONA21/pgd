@@ -84,6 +84,19 @@ export async function getEstimate(db, id) {
   return db.prepare(sql).bind(id).first();
 }
 
+/** Changes only the status (used when a quote is sent, accepted or declined). */
+export async function setEstimateStatus(db, id, status, updatedBy) {
+  const sql = `
+    UPDATE estimates
+    SET status = ?, updated_at = ?, updated_by = ?
+    WHERE id = ?
+  `;
+  await db
+    .prepare(sql)
+    .bind(status, new Date().toISOString(), updatedBy, id)
+    .run();
+}
+
 /** Saves a new status and notes, and records who made the change and when. */
 export async function updateEstimate(db, id, { status, notes }, updatedBy) {
   const sql = `
