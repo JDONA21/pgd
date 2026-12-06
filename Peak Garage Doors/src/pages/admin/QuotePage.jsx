@@ -7,6 +7,7 @@ import {
   createQuote,
   saveQuote,
   sendQuote,
+  previewQuote,
   setQuoteStatus,
   deleteQuote,
 } from '../../services/admin.js';
@@ -14,6 +15,7 @@ import { toCents, formatMoney, centsToInput, quoteTotals, depositFor } from '../
 import { formatTime, dateFromToday } from '../../utils/dates.js';
 import { formatPhone } from '../../utils/phone.js';
 import MilitaryDiscountForm from '../../components/admin/MilitaryDiscountForm.jsx';
+import QuoteReview from '../../components/admin/QuoteReview.jsx';
 import { isMilitaryLine } from '../../utils/militaryDiscount.js';
 
 // /admin/quotes/new            a blank quote (phone or walk-in customer)
@@ -76,7 +78,8 @@ function QuoteEditor({ quoteId, estimateId }) {
   const [estimate, setEstimate] = useState(null); // the request it came from, for reference
   const [loading, setLoading] = useState(Boolean(quoteId || estimateId));
   const [busy, setBusy] = useState(''); // which button is working: 'save', 'send'...
-  const [confirm, setConfirm] = useState(''); // 'send' or 'delete' while asking "are you sure?"
+  const [confirm, setConfirm] = useState(''); // 'delete' while asking "are you sure?"
+  const [review, setReview] = useState(null); // the email to check before sending: { to, subject, html }
   const [showMilitary, setShowMilitary] = useState(false);
   const [error, setError] = useState(location.state?.error || '');
   const [notice, setNotice] = useState(location.state?.notice || '');
@@ -202,7 +205,13 @@ function QuoteEditor({ quoteId, estimateId }) {
     if (changed) apply((await saveQuote(saved.id, toBody(form))).quote);
     const { quote } = await sendQuote(saved.id);
     apply(quote);
+    setReview(null);
     setNotice(`Sent to ${quote.customer_email}.`);
+  });
+
+  // Builds the email from the form as it is now, without saving or sending
+  const openReview = run('preview', async () => {
+    setReview(await previewQuote({ ...toBody(form), id: saved?.id }));
   });
 
   const mark = (newStatus) => run('status', async () => apply((await setQuoteStatus(saved.id, newStatus)).quote));
@@ -251,7 +260,8 @@ function QuoteEditor({ quoteId, estimateId }) {
       )}
 
       {/* Disabling the fieldset locks every box inside it at once */}
-      <fieldset className="admin-quote" disabled={closed || Boolean(busy)}>
+      {/* Locked while reviewing, so the email shown is the one that gets sent */}
+      <fieldset className="admin-quote" disabled={closed || Boolean(busy) || Boolean(review)}>
         <section className="admin-card">
           <h2 className="admin-section-title">Customer</h2>
           <div className="admin-grid">
@@ -383,19 +393,18 @@ function QuoteEditor({ quoteId, estimateId }) {
       {error && <p className="admin-error" role="alert">{error}</p>}
       {notice && <p className="admin-notice" role="status">{notice}</p>}
 
-      {/* "Are you sure?" step before emailing a customer or deleting */}
-      {confirm === 'send' && (
-        <div className="admin-confirm">
-          <p>
-            Email this quote ({formatMoney(totals.total)}) to <strong>{form.customer_email}</strong>?
-            {changed && ' Your changes will be saved first.'}
-          </p>
-          <div className="admin-actions">
-            <button type="button" className="btn btn-primary admin-save" onClick={send}>Yes, send it</button>
-            <button type="button" className="admin-button-light" onClick={() => setConfirm('')}>Cancel</button>
-          </div>
-        </div>
+      {review && (
+        <QuoteReview
+          review={review}
+          canSend={!closed && Boolean(review.to)}
+          changed={changed}
+          busy={busy === 'send'}
+          onSend={send}
+          onBack={() => setReview(null)}
+        />
       )}
+
+      {/* "Are you sure?" step before deleting */}
       {confirm === 'delete' && (
         <div className="admin-confirm">
           <p>Delete this draft? This can't be undone.</p>
@@ -406,7 +415,7 @@ function QuoteEditor({ quoteId, estimateId }) {
         </div>
       )}
 
-      {!confirm && (
+      {!confirm && !review && (
         <div className="admin-actions admin-quote-actions">
           {!closed && (
             <>
@@ -416,13 +425,18 @@ function QuoteEditor({ quoteId, estimateId }) {
               <button
                 type="button"
                 className="btn btn-primary admin-save"
-                onClick={() => setConfirm('send')}
+                onClick={openReview}
                 disabled={!form.customer_email || Boolean(busy)}
                 title={form.customer_email ? '' : "Add the customer's email to send"}
               >
-                {busy === 'send' ? 'Sending…' : saved?.sent_at ? 'Send again' : 'Send to customer'}
+                {busy === 'preview' ? 'Loading…' : saved?.sent_at ? 'Review & send again' : 'Review & send'}
               </button>
             </>
+          )}
+          {(!form.customer_email || closed) && (
+            <button type="button" className="admin-button-light" onClick={openReview} disabled={Boolean(busy)}>
+              Preview email
+            </button>
           )}
           {saved?.status === 'sent' && (
             <>

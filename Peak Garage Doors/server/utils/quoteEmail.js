@@ -52,9 +52,7 @@ export async function sendQuoteEmail(env, quote, adminEmail) {
         to: [quote.customer_email],
         bcc: [adminEmail],
         reply_to: adminEmail,
-        subject: `Your quote from ${business.name} (#${quote.id})`,
-        text: toText(quote),
-        html: toHtml(quote),
+        ...renderQuoteEmail(quote),
       }),
     });
     if (!res.ok) {
@@ -68,11 +66,24 @@ export async function sendQuoteEmail(env, quote, adminEmail) {
   }
 }
 
+/**
+ * The quote email's subject, text and HTML, without sending it.
+ * Used for sending, and for the "review before sending" screen on the admin page.
+ * A quote that isn't saved yet has no number (id), so the number is left out.
+ */
+export function renderQuoteEmail(quote) {
+  return {
+    subject: `Your quote from ${business.name}${quote.id ? ` (#${quote.id})` : ""}`,
+    text: toText(quote),
+    html: toHtml(quote),
+  };
+}
+
 function toText(q) {
   const lines = [
     `Hi ${q.customer_name},`,
     "",
-    `Thank you for choosing ${business.name}. Here is your quote #${q.id}:`,
+    `Thank you for choosing ${business.name}. Here is your quote${q.id ? ` #${q.id}` : ""}:`,
     ...(q.customer_address ? [`Job address: ${q.customer_address}`] : []),
     ...(q.job_description ? ["", q.job_description] : []),
     "",
@@ -108,7 +119,7 @@ function toHtml(q) {
   </div>
   <div style="padding:20px">
     <p style="margin:0 0 12px">Hi ${esc(q.customer_name)},</p>
-    <p style="margin:0 0 16px">Thank you for choosing ${esc(business.name)}. Here is your quote <strong>#${q.id}</strong>.</p>
+    <p style="margin:0 0 16px">Thank you for choosing ${esc(business.name)}. Here is your quote${q.id ? ` <strong>#${q.id}</strong>` : ""}.</p>
     ${q.customer_address ? `<p style="margin:0 0 16px;color:#4A5568">Job address: <strong style="color:#0F1B2D">${esc(q.customer_address)}</strong></p>` : ""}
     ${q.job_description ? `<p style="margin:0 0 16px;padding:12px;border-left:4px solid #C2410C;background:#F4F5F7;white-space:pre-wrap">${esc(q.job_description).replace(/\n/g, "<br>")}</p>` : ""}
     <table style="width:100%;border-collapse:collapse">

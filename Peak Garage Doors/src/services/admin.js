@@ -49,6 +49,9 @@ export const createQuote = (quote) =>
 export const saveQuote = (id, quote) =>
   request(`/quotes/${id}`, { method: 'PUT', body: JSON.stringify(quote) });
 
+export const previewQuote = (quote) =>
+  request('/quotes/preview', { method: 'POST', body: JSON.stringify(quote) });
+
 export const sendQuote = (id) => request(`/quotes/${id}/send`, { method: 'POST' });
 
 export const setQuoteStatus = (id, status) =>

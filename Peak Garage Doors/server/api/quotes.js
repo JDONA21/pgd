@@ -5,6 +5,7 @@
 //   GET    /api/admin/quotes             quotes, newest first (?status=sent to filter)
 //   GET    /api/admin/quotes/:id         one quote with its lines
 //   POST   /api/admin/quotes             save a new draft
+//   POST   /api/admin/quotes/preview     the email the customer would get (saves nothing)
 //   PUT    /api/admin/quotes/:id         save changes (customer, lines, tax...)
 //   POST   /api/admin/quotes/:id/send    email it to the customer
 //   PATCH  /api/admin/quotes/:id/status  mark accepted or declined
@@ -12,7 +13,7 @@
 import { Hono } from "hono";
 import { quoteStatusIds } from "../../src/data/quoteStatuses.js";
 import { validateQuote } from "#utils/validateQuote";
-import { sendQuoteEmail } from "#utils/quoteEmail";
+import { sendQuoteEmail, renderQuoteEmail } from "#utils/quoteEmail";
 import { getEstimate, setEstimateStatus } from "#db/queries/estimates";
 import {
   listQuotes,
@@ -59,6 +60,22 @@ router.get("/", async (c) => {
     countQuotesByStatus(c.env.DB),
   ]);
   return c.json({ ok: true, quotes, counts });
+});
+
+// Shows what the email will look like, from the form as it is now (saved or not).
+// Nothing is saved or sent. body.id is the quote's number, if it has one.
+router.post("/preview", async (c) => {
+  const body = await c.req.json().catch(() => null);
+  const { quote, items, error } = validateQuote(body);
+  if (error) return c.json({ ok: false, error }, 400);
+
+  const id = Number(body.id);
+  const email = renderQuoteEmail({
+    ...quote,
+    id: Number.isInteger(id) && id > 0 ? id : null,
+    items,
+  });
+  return c.json({ ok: true, to: quote.customer_email, ...email });
 });
 
 router.get("/:id", async (c) => {
