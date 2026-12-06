@@ -43,10 +43,15 @@ export async function markEstimateEmailed(db, id) {
   await db.prepare(sql).bind(id).run();
 }
 
+/** Records how many of the estimate's photos were saved in photo storage. */
+export async function markPhotosStored(db, id, count) {
+  await db.prepare("UPDATE estimates SET photos_stored = ? WHERE id = ?").bind(count, id).run();
+}
+
 // ---- Admin page ----
 
 const ADMIN_COLUMNS = `
-  id, name, phone, email, service, message, photo_count, emailed,
+  id, name, phone, email, service, message, photo_count, photos_stored, emailed,
   status, notes, created_at, updated_at, updated_by
 `;
 
