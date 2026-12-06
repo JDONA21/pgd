@@ -12,7 +12,8 @@ import {
   validatePhotos,
 } from "#utils/validateEstimate";
 import { sendEstimateEmail } from "#utils/email";
-import { createEstimate, markEstimateEmailed } from "#db/queries/estimates";
+import { createEstimate, markEstimateEmailed, markPhotosStored } from "#db/queries/estimates";
+import { savePhotos } from "#utils/photoStore";
 
 const router = new Hono();
 export default router;
@@ -46,7 +47,14 @@ router.post("/", requireBody(["name", "phone", "service"]), async (c) => {
     }
   }
 
-  // 2. Email it to the business.
+  // 2. Keep the photos so the admin page can show them (the email has them too).
+  // A storage problem never stops the request: the photos are still in the email.
+  if (id !== null && photos.length && c.env.PHOTOS) {
+    const stored = await savePhotos(c.env.PHOTOS, id, photos);
+    if (stored) await markPhotosStored(DB, id, stored).catch(() => {});
+  }
+
+  // 3. Email it to the business.
   // The id goes in the email ("Estimate #12") so you can find it in the database.
   const emailed = await sendEstimateEmail(
     c.env,

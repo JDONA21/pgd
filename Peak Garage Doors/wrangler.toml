@@ -15,3 +15,10 @@ migrations_dir = "server/db/migrations"
 # Settings and secrets (RESEND_API_KEY, NOTIFY_EMAIL) are NOT stored here.
 # Set them in Cloudflare: Pages project > Settings > Variables and Secrets,
 # or in .dev.vars for local testing. See .dev.vars.example.
+
+# Photo storage (Cloudflare R2): customer photos from estimate requests.
+# In the backend it is c.env.PHOTOS. The bucket is private: photos are only
+# shown through /api/admin/..., behind the admin sign-in.
+[[r2_buckets]]
+binding = "PHOTOS"
+bucket_name = "peak-estimate-photos"

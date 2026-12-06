@@ -5,11 +5,13 @@
 //   GET   /api/admin/estimates           estimate requests, newest first (?status=new to filter)
 //   GET   /api/admin/estimates/:id       one request
 //   PATCH /api/admin/estimates/:id       change its status and notes
+//   GET   /api/admin/estimates/:id/photos/:n   one of the customer's photos (n = 1, 2, 3...)
 //   /api/admin/quotes/...                quotes (see server/api/quotes.js)
 //   /api/admin/jobs/...                  the job schedule (see server/api/jobs.js)
 //   /api/admin/orders/...                material orders (see server/api/orders.js)
 import { Hono } from "hono";
 import requireAdmin from "#middleware/requireAdmin";
+import { photoKey } from "#utils/photoStore";
 import quotesRouter from "#api/quotes";
 import jobsRouter from "#api/jobs";
 import ordersRouter from "#api/orders";
@@ -63,6 +65,22 @@ router.get("/estimates/:id", async (c) => {
   const estimate = id && (await getEstimate(c.env.DB, id));
   if (!estimate) return c.json({ ok: false, error: "Not found." }, 404);
   return c.json({ ok: true, estimate });
+});
+
+// Sends the photo straight from storage. Only reachable after requireAdmin,
+// so photo addresses are useless to anyone who isn't signed in.
+router.get("/estimates/:id/photos/:n", async (c) => {
+  const id = readId(c);
+  const n = Number(c.req.param("n"));
+  const estimate = id && (await getEstimate(c.env.DB, id));
+  if (!estimate || !Number.isInteger(n) || n < 1 || n > estimate.photos_stored || !c.env.PHOTOS) {
+    return c.json({ ok: false, error: "Photo not found." }, 404);
+  }
+  const photo = await c.env.PHOTOS.get(photoKey(id, n));
+  if (!photo) return c.json({ ok: false, error: "Photo not found." }, 404);
+  return new Response(photo.body, {
+    headers: { "Content-Type": photo.httpMetadata?.contentType || "image/jpeg" },
+  });
 });
 
 router.patch("/estimates/:id", async (c) => {
