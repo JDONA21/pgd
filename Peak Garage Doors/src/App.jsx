@@ -11,6 +11,9 @@ const AdminPage = lazy(() => import('./pages/AdminPage.jsx'));
 const EstimatesPage = lazy(() => import('./pages/admin/EstimatesPage.jsx'));
 const QuotesPage = lazy(() => import('./pages/admin/QuotesPage.jsx'));
 const QuotePage = lazy(() => import('./pages/admin/QuotePage.jsx'));
+const SchedulePage = lazy(() => import('./pages/admin/SchedulePage.jsx'));
+const JobPage = lazy(() => import('./pages/admin/JobPage.jsx'));
+const OrderPage = lazy(() => import('./pages/admin/OrderPage.jsx'));
 
 // Shown for a moment while a page above downloads
 const cardLoading = <div style={{ background: 'var(--navy)', minHeight: '100vh' }} />;
@@ -41,6 +44,11 @@ export default function App() {
         <Route path="quotes" element={<Suspense fallback={null}><QuotesPage /></Suspense>} />
         <Route path="quotes/new" element={<Suspense fallback={null}><QuotePage /></Suspense>} />
         <Route path="quotes/:id" element={<Suspense fallback={null}><QuotePage /></Suspense>} />
+        <Route path="schedule" element={<Suspense fallback={null}><SchedulePage /></Suspense>} />
+        <Route path="schedule/new" element={<Suspense fallback={null}><JobPage /></Suspense>} />
+        <Route path="schedule/:id" element={<Suspense fallback={null}><JobPage /></Suspense>} />
+        <Route path="schedule/orders/new" element={<Suspense fallback={null}><OrderPage /></Suspense>} />
+        <Route path="schedule/orders/:id" element={<Suspense fallback={null}><OrderPage /></Suspense>} />
       </Route>
     </Routes>
   );

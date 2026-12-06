@@ -135,3 +135,76 @@
 .admin-review-meta dd { margin: 0; word-break: break-word; }
 .admin-review-frame { width: 100%; height: 600px; border: 1px solid #E2E6EC; border-radius: 8px; background: #fff; }
 .admin-review .admin-small { margin: 0; }
+
+/* ---- Schedule ---- */
+.admin-week-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin: 16px 0; }
+.admin-week-label { font-size: 15px; margin-left: 4px; }
+.admin-who select, .admin-field select { font: inherit; font-size: 15px; padding: 8px 10px; border-radius: 8px; border: 1.5px solid var(--border); background: #fff; color: var(--navy); }
+.admin-field select { width: 100%; box-sizing: border-box; font-size: 16px; padding: 9px 10px; }
+
+.admin-day { margin-top: 18px; }
+.admin-day-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; border-bottom: 1.5px solid var(--border); padding-bottom: 4px; margin-bottom: 8px; }
+.admin-day-head h2 { font-size: 16px; margin: 0; }
+.admin-day.is-today .admin-day-head { border-bottom-color: var(--accent); }
+.admin-day.is-today .admin-day-head h2 { color: var(--accent-dark); }
+.admin-day.is-past { opacity: .7; }
+.admin-day-add { font-size: 14px; font-weight: 600; color: var(--accent-dark); text-decoration: none; }
+
+.admin-job-time { font-size: 14px; font-weight: 700; color: var(--accent-dark); }
+.admin-job .admin-contact a { word-break: normal; }
+.admin-job-notes { background: #FEF3C7; color: #92400E; padding: 6px 10px; border-radius: 8px; }
+.admin-card.job-scheduled { border-left-color: #2563EB; }
+.admin-card.job-on_the_way { border-left-color: var(--accent); }
+.admin-card.job-in_progress { border-left-color: #7C3AED; }
+.admin-card.job-done { border-left-color: #16A34A; }
+.admin-card.job-canceled { border-left-color: #9CA3AF; opacity: .65; }
+
+/* Week grid: hidden on phones, the day list is hidden on computers */
+.admin-week-grid { display: none; }
+@media (min-width: 900px) {
+  /* The week needs more room: widen the header and page together */
+  .admin-page:has(.admin-week-grid) .admin-wrap { max-width: 1240px; }
+  .admin-days { display: none; }
+  .admin-days.admin-days-always { display: block; }
+  .admin-week-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; align-items: start; }
+  .admin-week-col { background: #fff; border: 1px solid #E2E6EC; border-radius: 10px; padding: 8px; min-height: 160px; display: grid; gap: 6px; align-content: start; }
+  .admin-week-col.is-today { border: 2px solid var(--accent); }
+  .admin-week-col-head { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 700; color: var(--muted); }
+  .admin-week-col-head a { font-size: 18px; font-weight: 700; color: var(--accent-dark); text-decoration: none; padding: 0 4px; }
+  .admin-week-col.is-today .admin-week-col-head span { color: var(--accent-dark); }
+}
+.admin-job-mini { display: grid; gap: 1px; padding: 6px 8px; border-radius: 8px; background: var(--gray); border-left: 4px solid #2563EB; color: var(--text); text-decoration: none; font-size: 13px; line-height: 1.3; overflow-wrap: anywhere; }
+.admin-job-mini:hover { background: var(--accent-soft); }
+.admin-job-mini .admin-job-time { font-size: 12px; }
+.admin-job-mini .admin-small { margin: 0; font-size: 12px; }
+.admin-job-mini.job-on_the_way { border-left-color: var(--accent); }
+.admin-job-mini.job-in_progress { border-left-color: #7C3AED; }
+.admin-job-mini.job-done { border-left-color: #16A34A; }
+.admin-job-mini.job-canceled { border-left-color: #9CA3AF; opacity: .6; text-decoration: line-through; }
+.admin-grid + .admin-grid { margin-top: 10px; }
+
+/* ---- Material orders ---- */
+.admin-order-tag { font-size: 13px; font-weight: 700; color: #92400E; }
+.admin-card.admin-order { border-left-color: #D97706; background: #FFFBEB; }
+.admin-card.admin-order.order-arrived { border-left-color: #16A34A; background: #fff; }
+.admin-card.admin-order.order-picked_up, .admin-card.admin-order.order-canceled { border-left-color: #9CA3AF; background: #fff; opacity: .65; }
+.admin-card.admin-order.is-late { border-left-color: #B91C1C; }
+.admin-card.admin-order.is-late .admin-order-tag { color: #B91C1C; }
+.admin-order-mini { display: grid; gap: 1px; padding: 6px 8px; border-radius: 8px; background: #FFFBEB; border-left: 4px solid #D97706; color: var(--text); text-decoration: none; font-size: 13px; line-height: 1.3; overflow-wrap: anywhere; }
+.admin-order-mini .admin-order-tag { font-size: 12px; }
+.admin-order-mini .admin-small { margin: 0; font-size: 12px; }
+.admin-order-mini.is-late { border-left-color: #B91C1C; }
+.admin-order-mini.is-late .admin-order-tag { color: #B91C1C; }
+.admin-order-mini.order-arrived { border-left-color: #16A34A; background: var(--gray); }
+.admin-order-mini.order-picked_up, .admin-order-mini.order-canceled { opacity: .55; background: var(--gray); border-left-color: #9CA3AF; }
+.admin-soon { margin: 12px 0 8px; padding: 12px 14px; border-radius: 10px; background: #FEF3C7; border: 1px solid #FCD34D; }
+.admin-soon h2 { font-size: 16px; margin: 0; color: #92400E; }
+.admin-soon .admin-small { margin: 2px 0 10px; color: #92400E; }
+.admin-who input { font: inherit; font-size: 15px; padding: 7px 10px; border-radius: 8px; border: 1.5px solid var(--border); background: #fff; color: var(--navy); }
+
+/* Arrival window picker on the job form */
+.admin-window { margin-top: 10px; display: grid; gap: 8px; }
+.admin-window-picks { display: flex; flex-wrap: wrap; gap: 6px; }
+.admin-window-picks .admin-tab { padding: 7px 12px; }
+.admin-window-other { max-width: 240px; }
+.admin-window .admin-small { margin: 0; font-weight: 700; color: var(--accent-dark); }

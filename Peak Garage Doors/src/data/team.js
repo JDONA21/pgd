@@ -8,3 +8,11 @@ export const team = [
   { slug: 'jesus-jr', name: 'Jesus Cardona Jr.', role: 'Sales Technician', note: '15+ years of experience', phone: '719-357-3933', text: true, email: 'peakgaragedoorsjr@gmail.com' },
   { slug: 'ryan', name: 'Ryan Garcia-Cardona', role: 'Technician', phone: '', email: 'garciacardonaryan@gmail.com' },
 ];
+
+/** A short name for tight spaces: 'Joseph', 'Jesus Jr.', 'Ryan'. */
+export function shortName(slug) {
+  const person = team.find((m) => m.slug === slug);
+  if (!person) return '';
+  const first = person.name.split(' ')[0];
+  return person.name.endsWith('Jr.') ? `${first} Jr.` : first;
+}
