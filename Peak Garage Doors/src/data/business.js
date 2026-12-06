@@ -5,7 +5,7 @@ import { toTel, toSms } from '../utils/phone.js';
 export const business = {
   name: 'Peak Garage Doors',
   phone: '719-377-0734',
-  email: 'peakgaragedoors@outlook.com',
+  email: 'office@peakgaragedoorsco.com', // forwards to the whole team (workers/office-email)
   owner: 'Jesus Cardona',
   ownerTitle: 'Owner / Operator',
   tagline: 'Quality service you can rely on',
