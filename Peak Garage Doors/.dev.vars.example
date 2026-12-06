@@ -11,6 +11,10 @@ RESEND_API_KEY=re_your_key_here
 # Until your domain is verified in Resend, only your Resend sign-up address works.
 NOTIFY_EMAIL=peakgaragedoors@outlook.com
 
+# Who emails come from. Must use your verified domain in Resend.
+# Needed to email quotes to customers (Resend's test sender can't).
+FROM_EMAIL=Peak Garage Doors <estimates@peakgaragedoorsco.com>
+
 # ---- Admin page (/admin) ----
 # Who may use the admin page. Separate several addresses with commas.
 ADMIN_EMAILS=you@example.com

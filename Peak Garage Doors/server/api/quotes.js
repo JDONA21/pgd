@@ -1,0 +1,146 @@
+// Quotes API: /api/admin/quotes/...
+// Mounted inside the admin router (server/api/admin.js), so requireAdmin runs
+// before every route here. Customers can never reach these.
+//
+//   GET    /api/admin/quotes             quotes, newest first (?status=sent to filter)
+//   GET    /api/admin/quotes/:id         one quote with its lines
+//   POST   /api/admin/quotes             save a new draft
+//   PUT    /api/admin/quotes/:id         save changes (customer, lines, tax...)
+//   POST   /api/admin/quotes/:id/send    email it to the customer
+//   PATCH  /api/admin/quotes/:id/status  mark accepted or declined
+//   DELETE /api/admin/quotes/:id         delete a draft
+import { Hono } from "hono";
+import { quoteStatusIds } from "../../src/data/quoteStatuses.js";
+import { validateQuote } from "#utils/validateQuote";
+import { sendQuoteEmail } from "#utils/quoteEmail";
+import { getEstimate, setEstimateStatus } from "#db/queries/estimates";
+import {
+  listQuotes,
+  countQuotesByStatus,
+  getQuote,
+  createQuote,
+  updateQuote,
+  markQuoteSent,
+  setQuoteStatus,
+  deleteQuote,
+} from "#db/queries/quotes";
+
+const router = new Hono();
+export default router;
+
+const readId = (c) => {
+  const id = Number(c.req.param("id"));
+  return Number.isInteger(id) && id > 0 ? id : null;
+};
+
+// Loads the quote named in the URL, or answers 404.
+async function findQuote(c) {
+  const id = readId(c);
+  return id ? getQuote(c.env.DB, id) : null;
+}
+const notFound = (c) => c.json({ ok: false, error: "Quote not found." }, 404);
+
+/** Moves the linked estimate request along, if this quote came from one. */
+async function updateLinkedEstimate(c, quote, status, onlyFrom = null) {
+  if (!quote.estimate_id) return;
+  const estimate = await getEstimate(c.env.DB, quote.estimate_id);
+  if (!estimate || estimate.status === status) return;
+  if (onlyFrom && !onlyFrom.includes(estimate.status)) return;
+  await setEstimateStatus(c.env.DB, estimate.id, status, c.get("adminEmail"));
+}
+
+router.get("/", async (c) => {
+  const status = c.req.query("status") || null;
+  if (status && !quoteStatusIds.includes(status)) {
+    return c.json({ ok: false, error: "Unknown status." }, 400);
+  }
+  const [quotes, counts] = await Promise.all([
+    listQuotes(c.env.DB, status),
+    countQuotesByStatus(c.env.DB),
+  ]);
+  return c.json({ ok: true, quotes, counts });
+});
+
+router.get("/:id", async (c) => {
+  const quote = await findQuote(c);
+  if (!quote) return notFound(c);
+  return c.json({ ok: true, quote });
+});
+
+router.post("/", async (c) => {
+  const body = await c.req.json().catch(() => null);
+  const { quote, items, error } = validateQuote(body);
+  if (error) return c.json({ ok: false, error }, 400);
+
+  if (quote.estimate_id && !(await getEstimate(c.env.DB, quote.estimate_id))) {
+    return c.json({ ok: false, error: "That estimate request no longer exists." }, 400);
+  }
+  const saved = await createQuote(c.env.DB, quote, items, c.get("adminEmail"));
+  return c.json({ ok: true, quote: saved }, 201);
+});
+
+router.put("/:id", async (c) => {
+  const current = await findQuote(c);
+  if (!current) return notFound(c);
+  if (current.status === "accepted" || current.status === "declined") {
+    return c.json({ ok: false, error: "This quote is closed. Make a new quote instead." }, 400);
+  }
+
+  const body = await c.req.json().catch(() => null);
+  const { quote, items, error } = validateQuote(body);
+  if (error) return c.json({ ok: false, error }, 400);
+
+  const saved = await updateQuote(c.env.DB, current.id, quote, items, c.get("adminEmail"));
+  return c.json({ ok: true, quote: saved });
+});
+
+router.post("/:id/send", async (c) => {
+  const quote = await findQuote(c);
+  if (!quote) return notFound(c);
+  if (quote.status === "accepted" || quote.status === "declined") {
+    return c.json({ ok: false, error: "This quote is closed." }, 400);
+  }
+  if (!quote.customer_email) {
+    return c.json({ ok: false, error: "Add the customer's email and save, then send." }, 400);
+  }
+
+  const result = await sendQuoteEmail(c.env, quote, c.get("adminEmail"));
+  if (!result.ok) return c.json({ ok: false, error: result.error }, 502);
+
+  const sent = await markQuoteSent(c.env.DB, quote.id, c.get("adminEmail"));
+  // A new or contacted request becomes "quoted"
+  await updateLinkedEstimate(c, sent, "quoted", ["new", "contacted"]);
+  return c.json({ ok: true, quote: sent });
+});
+
+router.patch("/:id/status", async (c) => {
+  const quote = await findQuote(c);
+  if (!quote) return notFound(c);
+
+  const body = await c.req.json().catch(() => null);
+  const status = body?.status;
+  // Drafts haven't gone to the customer yet, so they can't be accepted or declined.
+  // "sent" is allowed to undo an accepted/declined mark by mistake.
+  if (!["sent", "accepted", "declined"].includes(status)) {
+    return c.json({ ok: false, error: "Unknown status." }, 400);
+  }
+  if (!quote.sent_at) {
+    return c.json({ ok: false, error: "Send the quote to the customer first." }, 400);
+  }
+
+  const saved = await setQuoteStatus(c.env.DB, quote.id, status, c.get("adminEmail"));
+  if (status === "accepted") await updateLinkedEstimate(c, saved, "won");
+  if (status === "declined") await updateLinkedEstimate(c, saved, "lost");
+  return c.json({ ok: true, quote: saved });
+});
+
+router.delete("/:id", async (c) => {
+  const quote = await findQuote(c);
+  if (!quote) return notFound(c);
+  // Sent quotes are a record of what the customer was told, so they stay.
+  if (quote.status !== "draft") {
+    return c.json({ ok: false, error: "Only drafts can be deleted." }, 400);
+  }
+  await deleteQuote(c.env.DB, quote.id);
+  return c.json({ ok: true });
+});
