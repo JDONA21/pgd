@@ -28,7 +28,7 @@ export default function DesignYourDoor() {
   return (
     <section ref={sectionRef} id="design" className="section gray design" aria-labelledby="design-title">
       <div className="container">
-        <p className="eyebrow">TRY BEFORE YOU BUY</p>
+        <p className="eyebrow">DESIGN YOUR DOOR</p>
         <h2 id="design-title" className="section-title">See a new door on your house</h2>
         <p className="body-lg design-intro">
           Our door brands have free designers. Upload a photo of your home and try styles,
