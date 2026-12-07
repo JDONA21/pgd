@@ -5,7 +5,7 @@
 .design-steps li { display: flex; gap: 12px; align-items: flex-start; font-size: 16px; line-height: 1.5; }
 .design-step-num { flex-shrink: 0; width: 30px; height: 30px; border-radius: 50%; background: var(--navy); color: #fff; font-weight: 700; font-size: 15px; display: flex; align-items: center; justify-content: center; }
 
-.design-brands { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; }
+.design-brands { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; max-width: 820px; }
 .design-card { background: #fff; border: 1px solid #E3E7EE; border-radius: 10px; padding: 24px; display: flex; flex-direction: column; gap: 10px; }
 .design-card h3 { font-size: 22px; font-weight: 800; color: var(--navy); }
 .design-card p { flex: 1; font-size: 16px; line-height: 1.5; }
