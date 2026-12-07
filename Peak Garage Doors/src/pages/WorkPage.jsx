@@ -1,7 +1,8 @@
 import { useEffect } from 'react';
 import Gallery from '../components/sections/Gallery/Gallery.jsx';
+import DesignYourDoor from '../components/sections/DesignYourDoor/DesignYourDoor.jsx';
 
-// Our Work page (/our-work): the full photo gallery
+// Our Work page (/our-work): the full photo gallery, then the door designer links
 export default function WorkPage() {
   useEffect(() => {
     const homeTitle = document.title;
@@ -11,5 +12,10 @@ export default function WorkPage() {
     };
   }, []);
 
-  return <Gallery />;
+  return (
+    <>
+      <Gallery />
+      <DesignYourDoor />
+    </>
+  );
 }
