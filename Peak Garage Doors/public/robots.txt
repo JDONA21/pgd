@@ -1,0 +1,8 @@
+# Tells search engines what they may crawl.
+User-agent: *
+Allow: /
+# Private team pages and the backend: keep out of search results
+Disallow: /admin
+Disallow: /api/
+
+Sitemap: https://peakgaragedoorsco.com/sitemap.xml

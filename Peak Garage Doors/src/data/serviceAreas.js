@@ -8,4 +8,6 @@ export const serviceAreas = [
   'Woodland Park',
   'Manitou Springs',
   'Black Forest',
+  'Pueblo',
+  'Pueblo West',
 ];
