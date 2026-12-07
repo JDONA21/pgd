@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router';
 import { doorDesigners } from '../../../data/doorDesigners.js';
+import { markDesigning } from '../../../utils/designReturn.js';
 import './DesignYourDoor.css';
 
 const steps = [
@@ -48,7 +49,13 @@ export default function DesignYourDoor() {
             <li key={d.brand} className="design-card">
               <h3>{d.brand}</h3>
               <p className="muted">{d.note}</p>
-              <a href={d.url} target="_blank" rel="noreferrer" className="btn btn-primary design-btn">
+              <a
+                href={d.url}
+                target="_blank"
+                rel="noreferrer"
+                className="btn btn-primary design-btn"
+                onClick={() => markDesigning(d.brand)}
+              >
                 Open {d.brand} designer
                 <span className="visually-hidden"> (opens in a new tab)</span>
               </a>

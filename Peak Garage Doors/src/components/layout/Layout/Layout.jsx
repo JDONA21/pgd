@@ -3,6 +3,7 @@ import { Outlet, useLocation } from 'react-router';
 import Header from '../Header/Header.jsx';
 import Footer from '../Footer/Footer.jsx';
 import MobileCallBar from '../MobileCallBar/MobileCallBar.jsx';
+import DesignReturnPrompt from '../DesignReturnPrompt/DesignReturnPrompt.jsx';
 
 /**
  * Pieces that appear on every page. <Outlet /> is where the current page goes.
@@ -28,6 +29,7 @@ export default function Layout() {
       </main>
       <Footer />
       <MobileCallBar />
+      <DesignReturnPrompt />
     </>
   );
 }
