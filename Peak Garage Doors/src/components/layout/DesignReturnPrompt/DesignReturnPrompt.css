@@ -1,0 +1,20 @@
+/* "Found a door you like?" bar shown after a customer comes back from a door designer. */
+.design-return {
+  position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 30;
+  width: min(640px, calc(100% - 24px));
+  display: flex; align-items: center; gap: 12px 16px; flex-wrap: wrap;
+  background: var(--navy); color: #fff; border-radius: 10px; padding: 14px 16px;
+  box-shadow: 0 8px 28px rgba(15,27,45,.35);
+}
+.design-return p { flex: 1 1 260px; font-size: 16px; line-height: 1.4; }
+.design-return-actions { display: flex; align-items: center; gap: 8px; }
+.design-return .btn { padding: 10px 18px; white-space: nowrap; }
+.design-return-close { width: 40px; height: 40px; border-radius: 50%; border: 0; background: transparent; color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.design-return-close:hover { background: var(--navy-2); }
+
+/* Phones: sit above the Call / Text / Free Estimate bar */
+@media (max-width: 640px) {
+  .design-return { bottom: calc(80px + env(safe-area-inset-bottom)); }
+  .design-return-actions { width: 100%; }
+  .design-return .btn { flex: 1; min-height: 44px; }
+}

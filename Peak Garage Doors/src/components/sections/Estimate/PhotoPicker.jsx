@@ -1,5 +1,5 @@
-import { Link } from 'react-router';
-import { useRef, useState } from 'react';
+import { Link, useLocation } from 'react-router';
+import { useEffect, useRef, useState } from 'react';
 import { shrinkPhoto } from '../../../utils/shrinkPhoto.js';
 
 const MAX_PHOTOS = 5;
@@ -10,12 +10,13 @@ const MAX_PHOTOS = 5;
  */
 export default function PhotoPicker({ photos, onChange, disabled }) {
   const inputRef = useRef(null);
+  const addButtonRef = useRef(null);
+  const location = useLocation();
   const [working, setWorking] = useState(false);
   const [error, setError] = useState('');
 
-  const addFiles = async (e) => {
-    const files = Array.from(e.target.files || []);
-    e.target.value = ''; // let the same photo be picked again after removing it
+  // Shared by the file picker and pasting: shrink each image and add it.
+  const addFileList = async (files) => {
     if (files.length === 0) return;
 
     setError('');
@@ -37,6 +38,46 @@ export default function PhotoPicker({ photos, onChange, disabled }) {
     if (added.length) onChange([...photos, ...added]);
   };
 
+  const addFiles = (e) => {
+    const files = Array.from(e.target.files || []);
+    e.target.value = ''; // let the same photo be picked again after removing it
+    addFileList(files);
+  };
+
+  // Paste a screenshot (Ctrl+V / Cmd+V) on a computer. Only counts when the
+  // paste happens inside the estimate section, or on the page itself while the
+  // section is on screen, so pasting text into fields still works normally.
+  useEffect(() => {
+    const onPaste = (e) => {
+      const files = Array.from(e.clipboardData?.files || []).filter((f) => f.type.startsWith('image/'));
+      if (files.length === 0 || disabled || working || photos.length >= MAX_PHOTOS) return;
+
+      const section = document.getElementById('estimate');
+      if (!section) return;
+      const inSection = section.contains(e.target);
+      const box = section.getBoundingClientRect();
+      const onScreen = box.top < window.innerHeight && box.bottom > 0;
+      if (!inSection && !(e.target === document.body && onScreen)) return;
+
+      e.preventDefault();
+      addFileList(files);
+    };
+    document.addEventListener('paste', onPaste);
+    return () => document.removeEventListener('paste', onPaste);
+  });
+
+  // Sent here from the "Found a door you like?" bar: point at the photo button.
+  // (Browsers only open the file picker on a direct tap, so we highlight it.)
+  useEffect(() => {
+    if (!location.state?.addPhoto) return;
+    const button = addButtonRef.current;
+    if (!button) return;
+    button.focus({ preventScroll: true });
+    button.classList.add('photo-add-highlight');
+    const timer = setTimeout(() => button.classList.remove('photo-add-highlight'), 4000);
+    return () => clearTimeout(timer);
+  }, [location.key, location.state]);
+
   const remove = (id) => {
     const photo = photos.find((p) => p.id === id);
     if (photo) URL.revokeObjectURL(photo.previewUrl);
@@ -51,7 +92,8 @@ export default function PhotoPicker({ photos, onChange, disabled }) {
         Photos <span className="muted">(optional, up to {MAX_PHOTOS})</span>
       </span>
       <span className="photo-hint muted">
-        Made a door design? Add a screenshot of it here. <Link to="/our-work#design">Try a designer</Link>
+        Made a door design? Add a screenshot of it here. <Link to="/#design">Try a designer</Link>
+        <span className="photo-paste-hint"> On a computer you can also paste a screenshot (Ctrl+V).</span>
       </span>
 
       {photos.length > 0 && (
@@ -84,6 +126,7 @@ export default function PhotoPicker({ photos, onChange, disabled }) {
         onChange={addFiles}
       />
       <button
+        ref={addButtonRef}
         type="button"
         className="btn photo-add"
         onClick={() => inputRef.current?.click()}

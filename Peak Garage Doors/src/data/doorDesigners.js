@@ -13,9 +13,4 @@ export const doorDesigners = [
     url: 'https://doorlinkmfg.com/design-shop/',
     note: 'Pick a sample home or upload your own photo, then choose a size and style.',
   },
-  {
-    brand: 'Clopay',
-    url: 'https://clopaydoor.com/door-imagination-system',
-    note: 'Clopay’s Door Imagination System. See doors on your own house.',
-  },
 ];
