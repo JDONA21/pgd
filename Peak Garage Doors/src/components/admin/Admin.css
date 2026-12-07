@@ -223,3 +223,27 @@
 .admin-viewer-close { top: 12px; right: 12px; }
 .admin-viewer-prev { left: 8px; top: 50%; transform: translateY(-50%); }
 .admin-viewer-next { right: 8px; top: 50%; transform: translateY(-50%); }
+
+/* ---- Payments on a quote ---- */
+.admin-payments { margin-top: 16px; }
+.admin-pay-summary { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 0 0 12px; }
+.admin-pay-summary div { background: #F4F5F7; border-radius: 8px; padding: 8px 10px; }
+.admin-pay-summary dt { font-size: 12px; color: var(--muted); font-weight: 600; }
+.admin-pay-summary dd { margin: 2px 0 0; font-size: 16px; }
+.admin-paid, .admin-due { display: inline-block; font-size: 12px; font-weight: 700; padding: 1px 8px; border-radius: 999px; }
+.admin-paid { background: #DCFCE7; color: #15803D; }
+.admin-due { background: #FFF1E8; color: var(--accent-dark); }
+.admin-pay-list { list-style: none; padding: 0; margin: 0 0 12px; }
+.admin-pay-list li { border-top: 1px solid #E2E6EC; padding: 8px 0; }
+.admin-pay-row { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.admin-pay-row .admin-small { margin-top: 0; }
+.admin-text-button { font: inherit; font-size: 13px; font-weight: 600; background: none; border: 0; color: #B91C1C; cursor: pointer; margin-left: 8px; padding: 0; }
+.admin-pay-confirm { margin-top: 6px; }
+.admin-pay-qr { text-align: center; border: 2px dashed var(--border); border-radius: 10px; padding: 16px; margin-bottom: 12px; }
+.admin-pay-qr .qr-code, .admin-pay-qr .qr-placeholder { margin: 10px auto; display: block; }
+.admin-pay-qr .admin-actions { justify-content: center; margin-top: 8px; }
+.admin-pay-form { margin-bottom: 12px; }
+.admin-pay-form .admin-actions { margin-top: 12px; }
+@media (max-width: 640px) {
+  .admin-pay-summary { grid-template-columns: 1fr 1fr; }
+}

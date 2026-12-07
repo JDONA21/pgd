@@ -10,11 +10,24 @@
 //   POST   /api/admin/quotes/:id/send    email it to the customer
 //   PATCH  /api/admin/quotes/:id/status  mark accepted or declined
 //   DELETE /api/admin/quotes/:id         delete a draft or a declined quote
+//   POST   /api/admin/quotes/:id/pay-link            the customer's online pay link (for the QR)
+//   POST   /api/admin/quotes/:id/payments            record a payment by hand (Zelle, cash...)
+//   DELETE /api/admin/quotes/:id/payments/:paymentId remove a hand-recorded payment
 import { Hono } from "hono";
 import { quoteStatusIds } from "../../src/data/quoteStatuses.js";
 import { validateQuote } from "#utils/validateQuote";
 import { sendQuoteEmail, renderQuoteEmail } from "#utils/quoteEmail";
 import { getEstimate, setEstimateStatus } from "#db/queries/estimates";
+import { validatePayment } from "#utils/validatePayment";
+import { stripeEnabled } from "#utils/stripe";
+import {
+  listPayments,
+  addPayment,
+  getPayment,
+  deletePayment,
+  paidTotals,
+  ensurePayToken,
+} from "#db/queries/payments";
 import {
   listQuotes,
   countQuotesByStatus,
@@ -40,6 +53,26 @@ async function findQuote(c) {
   return id ? getQuote(c.env.DB, id) : null;
 }
 const notFound = (c) => c.json({ ok: false, error: "Quote not found." }, 404);
+
+// The customer's pay page for a quote, like https://peakgaragedoorsco.com/pay/3f9a...
+const payUrlFor = (c, token) => `${new URL(c.req.url).origin}/pay/${token}`;
+
+/** A quote plus its payments and what's still owed, for the admin page. */
+async function withPayments(c, quote) {
+  const [payments, paid] = await Promise.all([
+    listPayments(c.env.DB, quote.id),
+    paidTotals(c.env.DB, quote.id),
+  ]);
+  return {
+    ...quote,
+    payments,
+    paid_cents: paid.total,
+    deposit_paid_cents: paid.deposit,
+    balance_cents: quote.total_cents - paid.total,
+    pay_url: quote.pay_token ? payUrlFor(c, quote.pay_token) : null,
+    online_payments: stripeEnabled(c.env),
+  };
+}
 
 /** Moves the linked estimate request along, if this quote came from one. */
 async function updateLinkedEstimate(c, quote, status, onlyFrom = null) {
@@ -70,18 +103,18 @@ router.post("/preview", async (c) => {
   if (error) return c.json({ ok: false, error }, 400);
 
   const id = Number(body.id);
-  const email = renderQuoteEmail({
-    ...quote,
-    id: Number.isInteger(id) && id > 0 ? id : null,
-    items,
-  });
+  const email = renderQuoteEmail(
+    { ...quote, id: Number.isInteger(id) && id > 0 ? id : null, items },
+    // The real link is made when sending; "#" just shows where the button goes
+    { payUrl: stripeEnabled(c.env) && quote.deposit_cents > 0 ? "#" : null },
+  );
   return c.json({ ok: true, to: quote.customer_email, ...email });
 });
 
 router.get("/:id", async (c) => {
   const quote = await findQuote(c);
   if (!quote) return notFound(c);
-  return c.json({ ok: true, quote });
+  return c.json({ ok: true, quote: await withPayments(c, quote) });
 });
 
 router.post("/", async (c) => {
@@ -108,7 +141,7 @@ router.put("/:id", async (c) => {
   if (error) return c.json({ ok: false, error }, 400);
 
   const saved = await updateQuote(c.env.DB, current.id, quote, items, c.get("adminEmail"));
-  return c.json({ ok: true, quote: saved });
+  return c.json({ ok: true, quote: await withPayments(c, saved) });
 });
 
 router.post("/:id/send", async (c) => {
@@ -121,13 +154,18 @@ router.post("/:id/send", async (c) => {
     return c.json({ ok: false, error: "Add the customer's email and save, then send." }, 400);
   }
 
-  const result = await sendQuoteEmail(c.env, quote, c.get("adminEmail"));
+  // "Pay deposit" button, when online payments are set up and there's a deposit
+  const payUrl =
+    stripeEnabled(c.env) && quote.deposit_cents > 0
+      ? payUrlFor(c, await ensurePayToken(c.env.DB, quote.id))
+      : null;
+  const result = await sendQuoteEmail(c.env, quote, c.get("adminEmail"), payUrl);
   if (!result.ok) return c.json({ ok: false, error: result.error }, 502);
 
   const sent = await markQuoteSent(c.env.DB, quote.id, c.get("adminEmail"));
   // A new or contacted request becomes "quoted"
   await updateLinkedEstimate(c, sent, "quoted", ["new", "contacted"]);
-  return c.json({ ok: true, quote: sent });
+  return c.json({ ok: true, quote: await withPayments(c, sent) });
 });
 
 router.patch("/:id/status", async (c) => {
@@ -148,7 +186,7 @@ router.patch("/:id/status", async (c) => {
   const saved = await setQuoteStatus(c.env.DB, quote.id, status, c.get("adminEmail"));
   if (status === "accepted") await updateLinkedEstimate(c, saved, "won");
   if (status === "declined") await updateLinkedEstimate(c, saved, "lost");
-  return c.json({ ok: true, quote: saved });
+  return c.json({ ok: true, quote: await withPayments(c, saved) });
 });
 
 router.delete("/:id", async (c) => {
@@ -159,6 +197,64 @@ router.delete("/:id", async (c) => {
   if (quote.status !== "draft" && quote.status !== "declined") {
     return c.json({ ok: false, error: "Only drafts and declined quotes can be deleted." }, 400);
   }
+  if ((await listPayments(c.env.DB, quote.id)).length > 0) {
+    return c.json({ ok: false, error: "This quote has payments on it, so it's kept." }, 400);
+  }
   await deleteQuote(c.env.DB, quote.id);
   return c.json({ ok: true });
+});
+
+// ---- Payments ----
+
+// The online pay link (made once, then reused). Used for the "scan to pay" QR
+// when the customer pays in person, in the driveway.
+router.post("/:id/pay-link", async (c) => {
+  const quote = await findQuote(c);
+  if (!quote) return notFound(c);
+  if (!stripeEnabled(c.env)) {
+    return c.json({ ok: false, error: "Online payments aren't set up (STRIPE_SECRET_KEY)." }, 400);
+  }
+  if (quote.status === "declined") return c.json({ ok: false, error: "This quote is declined." }, 400);
+  if (!quote.deposit_cents) return c.json({ ok: false, error: "This quote has no deposit." }, 400);
+  const token = await ensurePayToken(c.env.DB, quote.id);
+  return c.json({ ok: true, pay_url: payUrlFor(c, token) });
+});
+
+router.post("/:id/payments", async (c) => {
+  const quote = await findQuote(c);
+  if (!quote) return notFound(c);
+  if (quote.status === "declined") {
+    return c.json({ ok: false, error: "Reopen the quote before recording a payment." }, 400);
+  }
+
+  const body = await c.req.json().catch(() => null);
+  const { payment, error } = validatePayment(body);
+  if (error) return c.json({ ok: false, error }, 400);
+
+  const admin = c.get("adminEmail");
+  await addPayment(c.env.DB, { ...payment, quote_id: quote.id, recorded_by: admin });
+
+  // A deposit means the customer approved the quote
+  let saved = quote;
+  if (payment.kind === "deposit" && (quote.status === "draft" || quote.status === "sent")) {
+    saved = await setQuoteStatus(c.env.DB, quote.id, "accepted", admin);
+    await updateLinkedEstimate(c, saved, "won");
+  }
+  return c.json({ ok: true, quote: await withPayments(c, saved) }, 201);
+});
+
+router.delete("/:id/payments/:paymentId", async (c) => {
+  const quote = await findQuote(c);
+  if (!quote) return notFound(c);
+  const paymentId = Number(c.req.param("paymentId"));
+  const payment = Number.isInteger(paymentId) ? await getPayment(c.env.DB, paymentId) : null;
+  if (!payment || payment.quote_id !== quote.id) {
+    return c.json({ ok: false, error: "Payment not found." }, 404);
+  }
+  // Card payments are real money in Stripe: refund them there, not here
+  if (payment.method === "stripe") {
+    return c.json({ ok: false, error: "Online payments are refunded in the Stripe dashboard." }, 400);
+  }
+  await deletePayment(c.env.DB, payment.id);
+  return c.json({ ok: true, quote: await withPayments(c, quote) });
 });

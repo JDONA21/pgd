@@ -1,0 +1,22 @@
+/* Customer pay page (/pay/:token) */
+.pay-page { background: #F4F5F7; }
+.pay-card { max-width: 560px; background: #fff; border-radius: 12px; border: 1px solid #E2E6EC; padding: 32px 28px; box-shadow: 0 6px 24px rgba(15,27,45,.06); }
+.pay-card h1 { font-size: 28px; line-height: 1.2; color: var(--navy); margin-bottom: 8px; }
+.pay-lead { font-size: 17px; color: var(--muted); margin-bottom: 16px; }
+.pay-icon { width: 56px; height: 56px; border-radius: 50%; background: #DCFCE7; color: #15803D; font-size: 30px; font-weight: 800; display: flex; align-items: center; justify-content: center; margin-bottom: 12px; }
+.pay-note { background: #FFF1E8; color: var(--accent-dark); font-weight: 600; border-radius: 8px; padding: 10px 12px; margin-bottom: 16px; }
+.pay-summary { margin: 0 0 20px; border-top: 1px solid #E2E6EC; }
+.pay-summary div { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid #E2E6EC; font-size: 16px; }
+.pay-summary dd { margin: 0; font-weight: 600; white-space: nowrap; }
+.pay-due { font-size: 18px !important; }
+.pay-due dt, .pay-due dd { font-weight: 800; color: var(--navy); }
+.pay-button { width: 100%; font-size: 18px; padding: 16px 20px; }
+.pay-button:disabled { opacity: .6; cursor: default; }
+.pay-small { font-size: 14px; color: var(--muted); margin-top: 10px; text-align: center; }
+.pay-error { color: #B91C1C; font-weight: 600; margin-top: 12px; }
+.pay-help { margin-top: 20px; font-size: 15px; }
+.pay-help a { color: var(--accent-dark); font-weight: 700; }
+@media (max-width: 640px) {
+  .pay-card { padding: 24px 18px; }
+  .pay-card h1 { font-size: 24px; }
+}

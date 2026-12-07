@@ -61,6 +61,17 @@ export const setQuoteStatus = (id, status) =>
 
 export const deleteQuote = (id) => request(`/quotes/${id}`, { method: 'DELETE' });
 
+// ---- Payments on a quote ----
+
+/** The customer's online pay link (for the "scan to pay" QR). */
+export const getPayLink = (quoteId) => request(`/quotes/${quoteId}/pay-link`, { method: 'POST' });
+
+export const addPayment = (quoteId, payment) =>
+  request(`/quotes/${quoteId}/payments`, { method: 'POST', body: JSON.stringify(payment) });
+
+export const deletePayment = (quoteId, paymentId) =>
+  request(`/quotes/${quoteId}/payments/${paymentId}`, { method: 'DELETE' });
+
 // ---- Schedule ----
 
 export const getJobs = (from, to, assigned) => {

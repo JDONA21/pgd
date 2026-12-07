@@ -7,17 +7,31 @@ import { useEffect, useRef } from 'react';
  */
 export default function QuoteReview({ review, canSend, changed, busy, onSend, onBack }) {
   const box = useRef(null);
+  const frame = useRef(null);
 
   // Bring the review into view when it opens (the form above can be long)
   useEffect(() => {
     box.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }, []);
 
-  // Make the frame as tall as the email, so there's no scrollbar inside a scrollbar
-  const fitHeight = (e) => {
-    const body = e.currentTarget.contentDocument?.body;
-    if (body) e.currentTarget.style.height = `${body.scrollHeight + 24}px`;
-  };
+  // Make the frame as tall as the email, so there's no scrollbar inside a scrollbar.
+  // The frame can finish loading before React is listening, so measure on mount
+  // too, and again once the logo picture loads (it makes the email taller).
+  useEffect(() => {
+    const el = frame.current;
+    if (!el) return;
+    const fit = () => {
+      const body = el.contentDocument?.body;
+      if (body) el.style.height = `${body.scrollHeight + 24}px`;
+    };
+    fit();
+    el.addEventListener('load', fit);
+    const timer = setTimeout(fit, 500);
+    return () => {
+      el.removeEventListener('load', fit);
+      clearTimeout(timer);
+    };
+  }, [review.html]);
 
   return (
     <div className="admin-review" ref={box}>
@@ -35,7 +49,7 @@ export default function QuoteReview({ review, canSend, changed, busy, onSend, on
         title="Email preview"
         sandbox="allow-same-origin"
         srcDoc={`<!DOCTYPE html><html><body style="margin:0;padding:12px 0;background:#fff">${review.html}</body></html>`}
-        onLoad={fitHeight}
+        ref={frame}
       />
       <p className="admin-small">
         The logo loads from the live site, so it may be missing here until the site is updated.
