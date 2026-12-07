@@ -16,6 +16,7 @@ import { formatTime, dateFromToday } from '../../utils/dates.js';
 import { formatPhone } from '../../utils/phone.js';
 import MilitaryDiscountForm from '../../components/admin/MilitaryDiscountForm.jsx';
 import QuoteReview from '../../components/admin/QuoteReview.jsx';
+import PaymentsPanel from '../../components/admin/PaymentsPanel.jsx';
 import { isMilitaryLine } from '../../utils/militaryDiscount.js';
 
 // /admin/quotes/new            a blank quote (phone or walk-in customer)
@@ -389,6 +390,9 @@ function QuoteEditor({ quoteId, estimateId }) {
           </label>
         </section>
       </fieldset>
+
+      {/* Outside the fieldset: payments can be recorded even on an accepted (locked) quote */}
+      {saved?.payments && !review && <PaymentsPanel quote={saved} onChange={setSaved} />}
 
       {error && <p className="admin-error" role="alert">{error}</p>}
       {notice && <p className="admin-notice" role="status">{notice}</p>}

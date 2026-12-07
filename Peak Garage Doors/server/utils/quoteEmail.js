@@ -32,7 +32,7 @@ const depositLine = (q) =>
  * and the customer's replies go to them.
  * Returns { ok: true } or { ok: false, error }.
  */
-export async function sendQuoteEmail(env, quote, adminEmail) {
+export async function sendQuoteEmail(env, quote, adminEmail, payUrl = null) {
   if (!env.RESEND_API_KEY || !env.FROM_EMAIL) {
     return { ok: false, error: "Email is not set up (RESEND_API_KEY and FROM_EMAIL)." };
   }
@@ -52,7 +52,7 @@ export async function sendQuoteEmail(env, quote, adminEmail) {
         to: [quote.customer_email],
         bcc: [adminEmail],
         reply_to: adminEmail,
-        ...renderQuoteEmail(quote),
+        ...renderQuoteEmail(quote, { payUrl }),
       }),
     });
     if (!res.ok) {
@@ -70,16 +70,17 @@ export async function sendQuoteEmail(env, quote, adminEmail) {
  * The quote email's subject, text and HTML, without sending it.
  * Used for sending, and for the "review before sending" screen on the admin page.
  * A quote that isn't saved yet has no number (id), so the number is left out.
+ * `payUrl` adds a "Pay deposit" button (the customer's online pay page).
  */
-export function renderQuoteEmail(quote) {
+export function renderQuoteEmail(quote, { payUrl = null } = {}) {
   return {
     subject: `Your quote from ${business.name}${quote.id ? ` (#${quote.id})` : ""}`,
-    text: toText(quote),
-    html: toHtml(quote),
+    text: toText(quote, payUrl),
+    html: toHtml(quote, payUrl),
   };
 }
 
-function toText(q) {
+function toText(q, payUrl) {
   const lines = [
     `Hi ${q.customer_name},`,
     "",
@@ -92,6 +93,7 @@ function toText(q) {
     ...(q.tax_cents ? [`Subtotal: ${formatMoney(q.subtotal_cents)}`, `Tax (${q.tax_percent}%): ${formatMoney(q.tax_cents)}`] : []),
     `Total: ${formatMoney(q.total_cents)}`,
     ...(q.deposit_cents ? [`${depositLine(q)}.`] : []),
+    ...(payUrl ? [`Approve and pay your deposit online: ${payUrl}`] : []),
     ...(q.valid_until ? [`Valid until ${formatDate(q.valid_until)}`] : []),
     ...(q.notes ? ["", q.notes] : []),
     "",
@@ -104,7 +106,7 @@ function toText(q) {
   return lines.join("\n");
 }
 
-function toHtml(q) {
+function toHtml(q, payUrl) {
   const row = (label, value, strong = false) => `
     <tr>
       <td style="padding:8px 0;border-bottom:1px solid #E2E6EC;${strong ? "font-weight:700;font-size:17px" : ""}">${label}</td>
@@ -128,6 +130,8 @@ function toHtml(q) {
       ${row("Total", formatMoney(q.total_cents), true)}
     </table>
     ${q.deposit_cents ? `<p style="margin:14px 0 0;padding:10px 12px;background:#FFF1E8;border-radius:8px"><strong>${esc(depositLine(q))}.</strong></p>` : ""}
+    ${payUrl ? `<p style="margin:16px 0 0;text-align:center"><a href="${esc(payUrl)}" style="display:inline-block;background:#C2410C;color:#ffffff;text-decoration:none;font-weight:700;font-size:16px;padding:14px 26px;border-radius:8px">Approve &amp; pay ${esc(formatMoney(q.deposit_cents))} deposit</a></p>
+    <p style="margin:8px 0 0;text-align:center;color:#4A5568;font-size:13px">Secure payment by card, Apple Pay, Google Pay or Cash App Pay.</p>` : ""}
     ${q.valid_until ? `<p style="margin:6px 0 0;color:#4A5568">Valid until ${esc(formatDate(q.valid_until))}</p>` : ""}
     ${q.notes ? `<p style="margin:16px 0 0;padding:12px;background:#F4F5F7;border-radius:8px;white-space:pre-wrap">${esc(q.notes).replace(/\n/g, "<br>")}</p>` : ""}
     <p style="margin:20px 0 0">Questions, or ready to schedule? Call or text <a href="${tel}" style="color:#C2410C;font-weight:700">${esc(business.phone)}</a>, or just reply to this email.</p>

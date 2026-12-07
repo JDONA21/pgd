@@ -4,5 +4,7 @@ Allow: /
 # Private team pages and the backend: keep out of search results
 Disallow: /admin
 Disallow: /api/
+# Customers' private pay links
+Disallow: /pay/
 
 Sitemap: https://peakgaragedoorsco.com/sitemap.xml

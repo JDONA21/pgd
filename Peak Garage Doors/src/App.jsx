@@ -7,6 +7,7 @@ import NotFoundPage from './pages/NotFoundPage.jsx';
 // These pages only download when someone opens them, so the home page stays fast
 const WorkPage = lazy(() => import('./pages/WorkPage.jsx'));
 const CardPage = lazy(() => import('./pages/CardPage.jsx'));
+const PayPage = lazy(() => import('./pages/PayPage.jsx'));
 const AdminPage = lazy(() => import('./pages/AdminPage.jsx'));
 const EstimatesPage = lazy(() => import('./pages/admin/EstimatesPage.jsx'));
 const QuotesPage = lazy(() => import('./pages/admin/QuotesPage.jsx'));
@@ -28,6 +29,15 @@ export default function App() {
           element={
             <Suspense fallback={<div className="section dark" />}>
               <WorkPage />
+            </Suspense>
+          }
+        />
+        {/* A customer paying a quote's deposit (link from the quote email or the QR) */}
+        <Route
+          path="/pay/:token"
+          element={
+            <Suspense fallback={<div className="section" />}>
+              <PayPage />
             </Suspense>
           }
         />
