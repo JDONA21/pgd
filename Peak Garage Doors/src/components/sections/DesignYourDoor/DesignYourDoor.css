@@ -1,0 +1,20 @@
+/* "Design your door" section: steps plus one card per manufacturer designer. */
+.design-intro { max-width: 640px; margin-bottom: 28px; }
+
+.design-steps { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 36px; }
+.design-steps li { display: flex; gap: 12px; align-items: flex-start; font-size: 16px; line-height: 1.5; }
+.design-step-num { flex-shrink: 0; width: 30px; height: 30px; border-radius: 50%; background: var(--navy); color: #fff; font-weight: 700; font-size: 15px; display: flex; align-items: center; justify-content: center; }
+
+.design-brands { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; }
+.design-card { background: #fff; border: 1px solid #E3E7EE; border-radius: 10px; padding: 24px; display: flex; flex-direction: column; gap: 10px; }
+.design-card h3 { font-size: 22px; font-weight: 800; color: var(--navy); }
+.design-card p { flex: 1; font-size: 16px; line-height: 1.5; }
+.design-btn { margin-top: 6px; }
+
+.design-foot { margin-top: 24px; font-size: 15px; }
+.design-foot a { color: var(--accent-dark); font-weight: 600; }
+
+@media (max-width: 640px) {
+  .design-steps { gap: 12px; margin-bottom: 28px; }
+  .design-card { padding: 20px; }
+}

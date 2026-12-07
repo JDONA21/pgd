@@ -18,6 +18,8 @@
 .photo-picker { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
 .photo-label { font-weight: 600; font-size: 15px; }
 .photo-label .muted { font-weight: 400; }
+.photo-hint { font-size: 14px; margin-top: -4px; }
+.photo-hint a { color: var(--accent-dark); font-weight: 600; }
 .photo-grid { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
 .photo-thumb { position: relative; width: 84px; height: 84px; border-radius: 8px; overflow: hidden; border: 1px solid var(--border); background: #fff; }
 .photo-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }

@@ -1,3 +1,4 @@
+import { Link } from 'react-router';
 import { useRef, useState } from 'react';
 import { shrinkPhoto } from '../../../utils/shrinkPhoto.js';
 
@@ -48,6 +49,9 @@ export default function PhotoPicker({ photos, onChange, disabled }) {
     <div className="photo-picker full">
       <span className="photo-label">
         Photos <span className="muted">(optional, up to {MAX_PHOTOS})</span>
+      </span>
+      <span className="photo-hint muted">
+        Made a door design? Add a screenshot of it here. <Link to="/our-work#design">Try a designer</Link>
       </span>
 
       {photos.length > 0 && (
