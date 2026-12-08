@@ -15,6 +15,12 @@ NOTIFY_EMAIL=peakgaragedoors@outlook.com
 # Needed to email quotes to customers (Resend's test sender can't).
 FROM_EMAIL=Peak Garage Doors <estimates@peakgaragedoorsco.com>
 
+# ---- Phone alerts for new estimates (Pushover, optional) ----
+# From pushover.net: the application's API token, and the group key for the team.
+# Leave these out and alerts are simply skipped.
+# PUSHOVER_TOKEN=your_app_token
+# PUSHOVER_USER=your_group_key
+
 # ---- Admin page (/admin) ----
 # Who may use the admin page. Separate several addresses with commas.
 ADMIN_EMAILS=you@example.com
