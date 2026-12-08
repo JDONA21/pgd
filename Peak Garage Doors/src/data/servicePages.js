@@ -156,9 +156,9 @@ export const servicePages = [
     h1: 'Garage Door Opener Replacement and Repair in Colorado Springs',
     metaTitle: 'Garage Door Opener Replacement Colorado Springs | Peak',
     metaDescription:
-      'Garage door opener replacement, installation and repair in Colorado Springs. LiftMaster and Chamberlain, Wi-Fi models and remotes.',
+      'Garage door opener replacement, installation and repair in Colorado Springs. LiftMaster and Chamberlain, Wi-Fi, keypads and remotes.',
     intro:
-      'Old opener loud, slow or giving out? We replace, install and repair LiftMaster and Chamberlain openers, including quiet belt-drive, wall-mount and Wi-Fi models, plus remotes. Already bought an opener? We can install it for you.',
+      'Old opener loud, slow or giving out? We replace, install and repair LiftMaster and Chamberlain openers, including quiet belt-drive, wall-mount and Wi-Fi models, plus keypads and remotes. Already bought an opener? We can install it for you.',
     signs: [
       'The opener is loud or the door shakes when it runs',
       'The remote works only sometimes',
