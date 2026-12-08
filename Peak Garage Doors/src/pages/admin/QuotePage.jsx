@@ -17,6 +17,7 @@ import { formatPhone } from '../../utils/phone.js';
 import MilitaryDiscountForm from '../../components/admin/MilitaryDiscountForm.jsx';
 import QuoteReview from '../../components/admin/QuoteReview.jsx';
 import PaymentsPanel from '../../components/admin/PaymentsPanel.jsx';
+import ProductPicker from '../../components/admin/ProductPicker.jsx';
 import { isMilitaryLine } from '../../utils/militaryDiscount.js';
 
 // /admin/quotes/new            a blank quote (phone or walk-in customer)
@@ -33,6 +34,17 @@ export default function QuotePage() {
 // Each line needs a steady key so React keeps the right box focused while typing
 let nextKey = 1;
 const newLine = (description = '', price = '') => ({ key: nextKey++, description, price });
+
+// Adds price list items to a quote's lines (name + selling price, never the cost).
+// They fill an empty last line, and go above a military discount so that stays last.
+const withProducts = (items, products) => {
+  const added = products.map((p) => newLine(p.name, centsToInput(p.price_cents)));
+  let lines = items;
+  const last = lines[lines.length - 1];
+  if (last && !last.description.trim() && !toCents(last.price)) lines = lines.slice(0, -1);
+  const military = lines.findIndex((l) => isMilitaryLine(l));
+  return military === -1 ? [...lines, ...added] : [...lines.slice(0, military), ...added, ...lines.slice(military)];
+};
 
 const blankForm = (estimateId) => ({
   estimate_id: estimateId,
@@ -73,7 +85,13 @@ function QuoteEditor({ quoteId, estimateId }) {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const [form, setForm] = useState(() => blankForm(estimateId));
+  // Items picked on the Price list page ("Start a new quote" / "Add to a draft")
+  const incoming = location.state?.addItems?.length ? location.state.addItems : null;
+
+  const [form, setForm] = useState(() => {
+    const f = blankForm(estimateId);
+    return !quoteId && incoming ? { ...f, items: withProducts(f.items, incoming) } : f;
+  });
   const [saved, setSaved] = useState(null); // the quote as last saved on the server
   const [savedForm, setSavedForm] = useState(null); // to tell whether anything changed
   const [estimate, setEstimate] = useState(null); // the request it came from, for reference
@@ -83,7 +101,15 @@ function QuoteEditor({ quoteId, estimateId }) {
   const [review, setReview] = useState(null); // the email to check before sending: { to, subject, html }
   const [showMilitary, setShowMilitary] = useState(false);
   const [error, setError] = useState(location.state?.error || '');
-  const [notice, setNotice] = useState(location.state?.notice || '');
+  const [notice, setNotice] = useState(
+    location.state?.notice ||
+      (!quoteId && incoming ? `Added ${incoming.length} item${incoming.length === 1 ? '' : 's'} from the price list.` : ''),
+  );
+
+  // New quote from the price list: forget the items once they're in, so a refresh doesn't add them twice
+  useEffect(() => {
+    if (!quoteId && incoming) navigate(location.pathname + location.search, { replace: true, state: null });
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- run once
 
   // Load the quote (or the estimate request to start from)
   useEffect(() => {
@@ -100,8 +126,17 @@ function QuoteEditor({ quoteId, estimateId }) {
           if (!current) return;
           const f = toForm(quote);
           setSaved(quote);
-          setForm(f);
           setSavedForm(f);
+          if (incoming && quote.status === 'draft') {
+            // Not saved yet: shows as a change, so Save or Send keeps it
+            setForm({ ...f, items: withProducts(f.items, incoming) });
+            setNotice(`Added ${incoming.length} item${incoming.length === 1 ? '' : 's'} from the price list. Save to keep them.`);
+          } else {
+            setForm(f);
+            if (incoming) setError('Price list items can only be added to a draft quote.');
+          }
+          // Forget the items, so refreshing the page doesn't add them twice
+          if (incoming) navigate(location.pathname, { replace: true, state: null });
           // The request may have been deleted; the quote still works without it
           if (quote.estimate_id) return loadEstimate(quote.estimate_id).catch(() => null);
         })
@@ -122,13 +157,16 @@ function QuoteEditor({ quoteId, estimateId }) {
     return () => {
       current = false;
     };
-  }, [quoteId, estimateId]);
+  }, [quoteId, estimateId]); // eslint-disable-line react-hooks/exhaustive-deps -- load once per quote
 
   // ---- Form helpers ----
   const set = (field) => (e) => setForm((f) => ({ ...f, [field]: e.target.value }));
   const setLine = (key, field, value) =>
     setForm((f) => ({ ...f, items: f.items.map((l) => (l.key === key ? { ...l, [field]: value } : l)) }));
   const addLine = () => setForm((f) => ({ ...f, items: [...f.items, newLine()] }));
+  const [showPicker, setShowPicker] = useState(false);
+  // "+ From price list": one item at a time
+  const addProduct = (product) => setForm((f) => ({ ...f, items: withProducts(f.items, [product]) }));
   const removeLine = (key) => setForm((f) => ({ ...f, items: f.items.filter((l) => l.key !== key) }));
   // Replaces any earlier military discount line with the new one, at the end
   const hasMilitary = form.items.some(isMilitaryLine);
@@ -336,6 +374,9 @@ function QuoteEditor({ quoteId, estimateId }) {
           </div>
           <div className="admin-actions">
             <button type="button" className="admin-button-light" onClick={addLine}>+ Add line</button>
+            {!showPicker && (
+              <button type="button" className="admin-button-light" onClick={() => setShowPicker(true)}>+ From price list</button>
+            )}
             {/* Only military customers get the discount: it's on the quote only after pressing Add */}
             {!showMilitary && !hasMilitary && (
               <button type="button" className="admin-button-light" onClick={() => setShowMilitary(true)}>+ Military discount</button>
@@ -350,6 +391,7 @@ function QuoteEditor({ quoteId, estimateId }) {
           {showMilitary && (
             <MilitaryDiscountForm items={form.items} onApply={addMilitary} onCancel={() => setShowMilitary(false)} />
           )}
+          {showPicker && <ProductPicker onPick={addProduct} onClose={() => setShowPicker(false)} />}
           <p className="admin-small">For any other discount, add a line with a minus price, like −50.</p>
 
           <div className="admin-grid admin-grid-3">

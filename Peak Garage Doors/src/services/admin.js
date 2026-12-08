@@ -111,3 +111,15 @@ export const setOrderStatus = (id, status) =>
   request(`/orders/${id}/status`, { method: 'PATCH', body: JSON.stringify({ status }) });
 
 export const deleteOrder = (id) => request(`/orders/${id}`, { method: 'DELETE' });
+
+// ---- Price list ----
+
+export const getProducts = () => request('/products');
+
+export const createProduct = (product) =>
+  request('/products', { method: 'POST', body: JSON.stringify(product) });
+
+export const saveProduct = (id, product) =>
+  request(`/products/${id}`, { method: 'PUT', body: JSON.stringify(product) });
+
+export const deleteProduct = (id) => request(`/products/${id}`, { method: 'DELETE' });

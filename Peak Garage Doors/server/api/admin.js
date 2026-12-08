@@ -10,12 +10,14 @@
 //   /api/admin/quotes/...                quotes (see server/api/quotes.js)
 //   /api/admin/jobs/...                  the job schedule (see server/api/jobs.js)
 //   /api/admin/orders/...                material orders (see server/api/orders.js)
+//   /api/admin/products/...              the price list (see server/api/products.js)
 import { Hono } from "hono";
 import requireAdmin from "#middleware/requireAdmin";
 import { photoKey, deletePhotos } from "#utils/photoStore";
 import quotesRouter from "#api/quotes";
 import jobsRouter from "#api/jobs";
 import ordersRouter from "#api/orders";
+import productsRouter from "#api/products";
 import { statusIds } from "../../src/data/estimateStatuses.js";
 import {
   listEstimates,
@@ -41,6 +43,7 @@ router.use("*", async (c, next) => {
 router.route("/quotes", quotesRouter);
 router.route("/jobs", jobsRouter);
 router.route("/orders", ordersRouter);
+router.route("/products", productsRouter);
 
 router.get("/me", (c) => c.json({ ok: true, email: c.get("adminEmail") }));
 
