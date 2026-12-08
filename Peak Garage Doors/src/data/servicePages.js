@@ -13,10 +13,10 @@ export const servicePages = [
   {
     slug: 'garage-door-repair',
     name: 'Garage Door Repair',
-    h1: 'Garage Door Repair in Colorado Springs',
-    metaTitle: 'Garage Door Repair Colorado Springs | Same-Day | Peak Garage Doors',
+    h1: 'Garage Door Repair and Service in Colorado Springs',
+    metaTitle: 'Garage Door Repair & Service Colorado Springs | Same-Day | Peak',
     metaDescription:
-      'Same-day garage door repair in Colorado Springs. Noisy, stuck, off-track or slow doors fixed fast, with a 1-year craftsmanship warranty. Call 719-377-0734.',
+      'Same-day garage door repair and service in Colorado Springs. Noisy, stuck, off-track or slow doors fixed fast. 1-year craftsmanship warranty.',
     intro:
       "Noisy, stuck, off-track or slow? We fix most garage doors in a single visit, and we offer same-day service so you're not stuck waiting.",
     signs: [
@@ -153,15 +153,15 @@ export const servicePages = [
   {
     slug: 'garage-door-openers',
     name: 'Garage Door Openers',
-    h1: 'Garage Door Opener Installation and Repair in Colorado Springs',
-    metaTitle: 'Garage Door Opener Installation Colorado Springs | Peak',
+    h1: 'Garage Door Opener Replacement and Repair in Colorado Springs',
+    metaTitle: 'Garage Door Opener Replacement Colorado Springs | Peak',
     metaDescription:
-      'LiftMaster and Chamberlain openers installed and repaired in Colorado Springs, plus Wi-Fi, keypads and remotes. Bought your own opener? We install it.',
+      'Garage door opener replacement, installation and repair in Colorado Springs. LiftMaster and Chamberlain, Wi-Fi, keypads and remotes.',
     intro:
-      'Quiet belt-drive, wall-mount and Wi-Fi openers, plus keypads and remotes. We install and repair LiftMaster and Chamberlain openers, and if you already bought an opener, we can install it for you.',
+      'Old opener loud, slow or giving out? We replace, install and repair LiftMaster and Chamberlain openers, including quiet belt-drive, wall-mount and Wi-Fi models, plus keypads and remotes. Already bought an opener? We can install it for you.',
     signs: [
       'The opener is loud or the door shakes when it runs',
-      'The remote or keypad works only sometimes',
+      'The remote works only sometimes',
       'The door starts, then stops or reverses',
       'You want to open the garage from your phone',
       'Your opener is old and you want something quieter',
@@ -169,7 +169,7 @@ export const servicePages = [
     included: [
       'LiftMaster and Chamberlain openers',
       'Installing an opener you already bought',
-      'Remotes, keypads and Wi-Fi setup',
+      'Remotes and Wi-Fi setup',
       '1-year craftsmanship warranty on our work',
     ],
     facts: [
@@ -183,8 +183,8 @@ export const servicePages = [
         a: 'Yes. Let us know the brand and model when you request an estimate and we will install it.',
       },
       {
-        q: 'Which openers do you recommend?',
-        a: 'We install LiftMaster and Chamberlain. We can help you pick a quiet belt-drive, a wall-mount, or a Wi-Fi model you can control from your phone.',
+        q: 'Should I repair or replace my garage door opener?',
+        a: 'If it is a small fix, we repair it. If your opener is old, loud or keeps acting up, a replacement is often the better deal. We install LiftMaster and Chamberlain, including quiet belt-drive, wall-mount and Wi-Fi models you can control from your phone.',
       },
       {
         q: 'My door reverses before it closes. Is it the opener?',

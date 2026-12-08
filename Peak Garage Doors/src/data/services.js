@@ -22,7 +22,7 @@ export const services = [
   {
     title: 'Openers & Smart Controls',
     slug: 'garage-door-openers', // page: /services/garage-door-openers
-    body: 'Quiet belt-drive, wall-mount and Wi-Fi openers, keypads and remotes.',
+    body: 'Opener replacement and repair: quiet belt-drive, wall-mount and Wi-Fi openers, keypads and remotes.',
     icon: 'M9 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM12 7v4M10 15h4',
   },
   {
