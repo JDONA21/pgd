@@ -73,3 +73,14 @@ export async function setJobStatus(db, id, status, updatedBy) {
 export async function deleteJob(db, id) {
   await db.prepare("DELETE FROM jobs WHERE id = ?").bind(id).run();
 }
+
+/** Records that we asked the customer for a review (via 'email' or 'text'). */
+export async function markReviewRequested(db, id, via, requestedBy) {
+  await db
+    .prepare(
+      "UPDATE jobs SET review_requested_at = ?, review_requested_by = ?, review_requested_via = ? WHERE id = ?",
+    )
+    .bind(new Date().toISOString(), requestedBy, via, id)
+    .run();
+  return getJob(db, id);
+}

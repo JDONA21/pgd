@@ -6,6 +6,7 @@ import { getJob, getQuote, getEstimate, createJob, saveJob, deleteJob, setJobSta
 import { today, weekStart, formatDay, formatTime, addHours, formatJobTime } from '../../utils/dates.js';
 import { formatPhone } from '../../utils/phone.js';
 import { mapsHref } from '../../utils/maps.js';
+import ReviewRequest from '../../components/admin/ReviewRequest.jsx';
 
 // /admin/schedule/new                 a new job (?date=2026-12-07 picks the day)
 // /admin/schedule/new?quote=12        filled in from quote #12
@@ -286,6 +287,8 @@ function JobForm({ jobId, from }) {
           </div>
         </section>
       </fieldset>
+
+      {saved?.status === 'done' && <ReviewRequest job={saved} />}
 
       {error && <p className="admin-error" role="alert">{error}</p>}
 

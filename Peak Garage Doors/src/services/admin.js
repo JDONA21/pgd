@@ -92,6 +92,13 @@ export const setJobStatus = (id, status) =>
 
 export const deleteJob = (id) => request(`/jobs/${id}`, { method: 'DELETE' });
 
+/** The customer's email (from the linked quote) and whether we already asked for a review. */
+export const getReviewInfo = (id) => request(`/jobs/${id}/review-info`);
+
+/** via 'email' sends the email; via 'text' only records it (your phone sends the text). */
+export const requestReview = (id, via) =>
+  request(`/jobs/${id}/review`, { method: 'POST', body: JSON.stringify({ via }) });
+
 // ---- Material orders ----
 
 export const getOrders = (from, to, status) => {

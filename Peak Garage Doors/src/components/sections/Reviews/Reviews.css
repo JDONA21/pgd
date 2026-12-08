@@ -1,0 +1,10 @@
+/* Reviews: customer quotes and the "Leave a review" button. */
+.reviews-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; margin-bottom: 32px; }
+.review-card { margin: 0; background: #fff; border: 1px solid #E2E6EC; border-radius: 10px; padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+.review-stars { color: #F59E0B; font-size: 18px; letter-spacing: 2px; }
+.review-stars-empty { color: #D1D5DB; }
+.review-card blockquote { margin: 0; line-height: 1.6; flex: 1; }
+.review-card figcaption { font-weight: 700; font-size: 14px; }
+.review-card figcaption span { font-weight: 400; color: #6B7280; }
+.reviews-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; }
+.reviews-cta p { margin: 0; max-width: 520px; line-height: 1.6; }
