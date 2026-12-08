@@ -7,10 +7,14 @@
 //   PUT    /api/admin/jobs/:id           save changes
 //   PATCH  /api/admin/jobs/:id/status    change status only
 //   DELETE /api/admin/jobs/:id           remove from the schedule
+//   POST   /api/admin/jobs/:id/review    ask the customer for a review ({ via: 'email' | 'text' })
 import { Hono } from "hono";
 import { jobStatusIds } from "../../src/data/jobStatuses.js";
 import { validateJob } from "#utils/validateJob";
-import { listJobs, getJob, createJob, updateJob, setJobStatus, deleteJob } from "#db/queries/jobs";
+import { listJobs, getJob, createJob, updateJob, setJobStatus, deleteJob, markReviewRequested } from "#db/queries/jobs";
+import { getQuote, markQuoteReviewRequested } from "#db/queries/quotes";
+import { sendReviewEmail } from "#utils/reviewEmail";
+import { business } from "../../src/data/business.js";
 
 const router = new Hono();
 export default router;
@@ -73,4 +77,44 @@ router.delete("/:id", async (c) => {
   if (!job) return notFound(c);
   await deleteJob(c.env.DB, job.id);
   return c.json({ ok: true });
+});
+
+// GET /:id/review-info: the customer's email (from the linked quote) and whether
+// they were already asked, so the job page can show the right buttons.
+router.get("/:id/review-info", async (c) => {
+  const job = await findJob(c);
+  if (!job) return notFound(c);
+  const quote = job.quote_id ? await getQuote(c.env.DB, job.quote_id) : null;
+  return c.json({
+    ok: true,
+    email: quote?.customer_email || null,
+    requested_at: job.review_requested_at || quote?.review_requested_at || null,
+    requested_via: job.review_requested_via || (quote?.review_requested_at ? "email" : null),
+  });
+});
+
+// POST /:id/review  { via: "email" }  sends the email now
+//                   { via: "text" }   just records it (the admin's phone sends the text)
+router.post("/:id/review", async (c) => {
+  const job = await findJob(c);
+  if (!job) return notFound(c);
+  if (!business.reviewUrl) {
+    return c.json({ ok: false, error: "Add the Google review link (reviewUrl in business.js) first." }, 400);
+  }
+  const body = await c.req.json().catch(() => null);
+  const via = body?.via;
+  if (via !== "email" && via !== "text") return c.json({ ok: false, error: "Pick email or text." }, 400);
+
+  const quote = job.quote_id ? await getQuote(c.env.DB, job.quote_id) : null;
+  if (via === "email") {
+    if (!quote?.customer_email) {
+      return c.json({ ok: false, error: "No email for this customer. Add it on the quote, or send a text." }, 400);
+    }
+    const sent = await sendReviewEmail(c.env, { to: quote.customer_email, customerName: job.customer_name });
+    if (!sent.ok) return c.json({ ok: false, error: sent.error }, 502);
+  }
+
+  const saved = await markReviewRequested(c.env.DB, job.id, via, c.get("adminEmail"));
+  if (quote) await markQuoteReviewRequested(c.env.DB, quote.id);
+  return c.json({ ok: true, job: saved });
 });

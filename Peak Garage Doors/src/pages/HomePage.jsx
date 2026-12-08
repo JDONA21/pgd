@@ -7,6 +7,7 @@ import DesignYourDoor from '../components/sections/DesignYourDoor/DesignYourDoor
 import WhyPeak from '../components/sections/WhyPeak/WhyPeak.jsx';
 import Team from '../components/sections/Team/Team.jsx';
 import HowItWorks from '../components/sections/HowItWorks/HowItWorks.jsx';
+import Reviews from '../components/sections/Reviews/Reviews.jsx';
 import ServiceArea from '../components/sections/ServiceArea/ServiceArea.jsx';
 import Estimate from '../components/sections/Estimate/Estimate.jsx';
 
@@ -21,6 +22,7 @@ export default function HomePage() {
       <WhyPeak />
       <Team />
       <HowItWorks />
+      <Reviews />
       <ServiceArea />
       <Estimate />
     </>

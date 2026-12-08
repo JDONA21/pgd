@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
-import { business } from '../../../data/business.js';
+import { business, reviewPath } from '../../../data/business.js';
 import QrCode from '../../card/QrCode.jsx';
 import './Footer.css';
 
@@ -27,6 +27,9 @@ export default function Footer() {
           </Link>
         ) : (
           <Link to="/card" className="footer-card-btn">Save our contact card</Link>
+        )}
+        {business.reviewUrl && (
+          <a href={reviewPath} className="footer-card-btn" target="_blank" rel="noopener">Leave us a review</a>
         )}
         <span>© {new Date().getFullYear()} {business.name}. {business.tagline}.</span>
       </div>

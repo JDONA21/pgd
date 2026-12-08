@@ -8,6 +8,7 @@ import { getQuote, setQuoteStatus } from "#db/queries/quotes";
 import { getEstimate, setEstimateStatus } from "#db/queries/estimates";
 import { addPayment } from "#db/queries/payments";
 import { sendPaymentEmail } from "#utils/paymentEmail";
+import { askForReviewIfPaidInFull } from "#utils/reviewRequest";
 
 const RECORDED_BY = "stripe";
 
@@ -55,5 +56,7 @@ export async function recordStripeDeposit(env, session, origin) {
   }
 
   await sendPaymentEmail(env, saved, payment, origin);
+  // Paid in full online? Ask for a review (does nothing for a deposit only)
+  await askForReviewIfPaidInFull(env, saved.id);
   return { paid: true, quote: saved, amount_cents: payment.amount_cents, isNew: true };
 }

@@ -8,6 +8,8 @@ import NotFoundPage from './pages/NotFoundPage.jsx';
 const WorkPage = lazy(() => import('./pages/WorkPage.jsx'));
 const CardPage = lazy(() => import('./pages/CardPage.jsx'));
 const PayPage = lazy(() => import('./pages/PayPage.jsx'));
+const ReviewPage = lazy(() => import('./pages/ReviewPage.jsx'));
+const ReviewQrPage = lazy(() => import('./pages/admin/ReviewQrPage.jsx'));
 const ServicePage = lazy(() => import('./pages/ServicePage.jsx'));
 const AdminPage = lazy(() => import('./pages/AdminPage.jsx'));
 const EstimatesPage = lazy(() => import('./pages/admin/EstimatesPage.jsx'));
@@ -52,6 +54,7 @@ export default function App() {
             </Suspense>
           }
         />
+        <Route path="/review" element={<Suspense fallback={null}><ReviewPage /></Suspense>} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
 
@@ -70,6 +73,7 @@ export default function App() {
         <Route path="schedule/:id" element={<Suspense fallback={null}><JobPage /></Suspense>} />
         <Route path="schedule/orders/new" element={<Suspense fallback={null}><OrderPage /></Suspense>} />
         <Route path="schedule/orders/:id" element={<Suspense fallback={null}><OrderPage /></Suspense>} />
+        <Route path="review-qr" element={<Suspense fallback={null}><ReviewQrPage /></Suspense>} />
         <Route path="prices" element={<Suspense fallback={null}><PricesPage /></Suspense>} />
       </Route>
     </Routes>

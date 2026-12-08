@@ -20,6 +20,7 @@ import { sendQuoteEmail, renderQuoteEmail } from "#utils/quoteEmail";
 import { getEstimate, setEstimateStatus } from "#db/queries/estimates";
 import { validatePayment } from "#utils/validatePayment";
 import { stripeEnabled } from "#utils/stripe";
+import { askForReviewIfPaidInFull } from "#utils/reviewRequest";
 import {
   listPayments,
   addPayment,
@@ -240,6 +241,9 @@ router.post("/:id/payments", async (c) => {
     saved = await setQuoteStatus(c.env.DB, quote.id, "accepted", admin);
     await updateLinkedEstimate(c, saved, "won");
   }
+  // Paid in full now? Email the customer a review request (once).
+  // Like Express's res.json() followed by more work, waitUntil finishes it after the reply.
+  c.executionCtx.waitUntil(askForReviewIfPaidInFull(c.env, quote.id));
   return c.json({ ok: true, quote: await withPayments(c, saved) }, 201);
 });
 

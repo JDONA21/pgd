@@ -159,3 +159,11 @@ export async function deleteQuote(db, id) {
     db.prepare("DELETE FROM quotes WHERE id = ?").bind(id),
   ]);
 }
+
+/** Records that the customer on this quote was asked for a review. */
+export async function markQuoteReviewRequested(db, id) {
+  await db
+    .prepare("UPDATE quotes SET review_requested_at = ? WHERE id = ?")
+    .bind(new Date().toISOString(), id)
+    .run();
+}
