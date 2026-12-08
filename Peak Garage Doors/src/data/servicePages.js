@@ -158,7 +158,7 @@ export const servicePages = [
     metaDescription:
       'Garage door opener replacement, installation and repair in Colorado Springs. LiftMaster and Chamberlain, Wi-Fi, keypads and remotes.',
     intro:
-      'Old opener loud, slow or giving out? We replace, install and repair LiftMaster and Chamberlain openers, including quiet belt-drive, wall-mount and Wi-Fi models, plus keypads and remotes. Already bought an opener? We can install it for you.',
+      'Old opener loud, slow or giving out? We replace, install and repair LiftMaster and Chamberlain openers, including quiet belt-drive, wall-mount and Wi-Fi models, plus remotes and optional keypads. Already bought an opener? We can install it for you.',
     signs: [
       'The opener is loud or the door shakes when it runs',
       'The remote works only sometimes',
@@ -169,7 +169,8 @@ export const servicePages = [
     included: [
       'LiftMaster and Chamberlain openers',
       'Installing an opener you already bought',
-      'Remotes and Wi-Fi setup',
+      'Remotes included, keypads available as an add-on',
+      'Simple, easy Wi-Fi setup',
       '1-year craftsmanship warranty on our work',
     ],
     facts: [
