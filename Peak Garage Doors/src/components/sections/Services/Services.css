@@ -4,6 +4,13 @@
 .card:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(15,27,45,.10); }
 .card h3 { font-size: 21px; }
 .card p { line-height: 1.6; color: var(--muted); }
+.card { position: relative; }
+.card-link { color: inherit; text-decoration: none; }
+.card-link::after { content: ''; position: absolute; inset: 0; border-radius: var(--radius); } /* makes the whole card the link */
+.card-link:focus-visible::after { outline: 3px solid var(--accent); outline-offset: 2px; }
+.card-more { margin-top: auto; color: var(--accent-dark); font-weight: 700; font-size: 15px; }
+.fleet-more { color: var(--accent-light); font-weight: 700; text-decoration: none; }
+.fleet-more:hover { text-decoration: underline; }
 .icon { width: 52px; height: 52px; border-radius: 10px; background: var(--accent-soft); display: flex; align-items: center; justify-content: center; }
 .icon svg { width: 28px; height: 28px; fill: none; stroke: var(--accent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
@@ -24,6 +31,7 @@
   .card .icon svg { width: 24px; height: 24px; }
   .card h3 { font-size: 18px; align-self: center; }
   .card p { grid-column: 2; font-size: 15px; }
+  .card-more { grid-column: 2; font-size: 14px; }
 
   .fleet-card { margin-top: 14px; padding: 22px; gap: 16px; }
   .fleet-icon { width: 52px; height: 52px; }

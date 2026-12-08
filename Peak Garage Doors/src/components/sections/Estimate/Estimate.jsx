@@ -6,9 +6,11 @@ import PhotoPicker from './PhotoPicker.jsx';
 import './Estimate.css';
 
 // `company` is a honeypot: hidden from people, but bots fill it in.
-const emptyForm = { name: '', phone: '', email: '', service: serviceOptions[0], message: '', company: '' };
+const blankForm = (service) => ({ name: '', phone: '', email: '', service, message: '', company: '' });
 
-export default function Estimate() {
+// `defaultService` picks the service in the dropdown (used on service pages).
+export default function Estimate({ defaultService = serviceOptions[0] }) {
+  const emptyForm = blankForm(serviceOptions.includes(defaultService) ? defaultService : serviceOptions[0]);
   const [form, setForm] = useState(emptyForm);
   const [status, setStatus] = useState('idle'); // idle | sending | sent | error
   const [error, setError] = useState('');

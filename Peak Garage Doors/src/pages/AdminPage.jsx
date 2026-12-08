@@ -33,9 +33,21 @@ export default function AdminPage() {
     robots.name = 'robots';
     robots.content = 'noindex, nofollow';
     document.head.appendChild(robots);
+
+    // "Add to Home Screen" on a phone: the navy Peak icon, named "Peak Admin"
+    const icon = document.querySelector('link[rel="apple-touch-icon"]');
+    const homeIcon = icon?.getAttribute('href');
+    icon?.setAttribute('href', '/admin-icon.png');
+    const appTitle = document.createElement('meta');
+    appTitle.name = 'apple-mobile-web-app-title';
+    appTitle.content = 'Peak Admin';
+    document.head.appendChild(appTitle);
+
     return () => {
       document.title = homeTitle;
       robots.remove();
+      if (homeIcon) icon?.setAttribute('href', homeIcon);
+      appTitle.remove();
     };
   }, []);
 
@@ -61,6 +73,7 @@ export default function AdminPage() {
             <NavLink to="/admin" end>Estimates</NavLink>
             <NavLink to="/admin/quotes">Quotes</NavLink>
             <NavLink to="/admin/schedule">Schedule</NavLink>
+            <NavLink to="/admin/prices">Prices</NavLink>
           </nav>
         )}
       </header>

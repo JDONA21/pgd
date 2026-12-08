@@ -1,4 +1,6 @@
+import { Link } from 'react-router';
 import { services, fleetService } from '../../../data/services.js';
+import { servicePath } from '../../../data/servicePages.js';
 import './Services.css';
 
 export default function Services() {
@@ -15,8 +17,12 @@ export default function Services() {
                   <path d={s.icon} />
                 </svg>
               </div>
-              <h3>{s.title}</h3>
+              <h3>
+                {/* The whole card is clickable (see .card-link in Services.css) */}
+                <Link to={servicePath(s.slug)} className="card-link">{s.title}</Link>
+              </h3>
               <p>{s.body}</p>
+              <span className="card-more" aria-hidden="true">Learn more →</span>
             </article>
           ))}
         </div>
@@ -34,6 +40,7 @@ export default function Services() {
             <p className="eyebrow light">TRUCKS TOO</p>
             <h3>{fleetService.title}</h3>
             <p>{fleetService.body}</p>
+            <Link to={servicePath(fleetService.slug)} className="fleet-more">Learn about truck door repair →</Link>
           </div>
           <a href="#estimate" className="btn btn-primary fleet-btn">Get a Truck Door Quote</a>
         </article>

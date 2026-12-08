@@ -8,6 +8,7 @@ import NotFoundPage from './pages/NotFoundPage.jsx';
 const WorkPage = lazy(() => import('./pages/WorkPage.jsx'));
 const CardPage = lazy(() => import('./pages/CardPage.jsx'));
 const PayPage = lazy(() => import('./pages/PayPage.jsx'));
+const ServicePage = lazy(() => import('./pages/ServicePage.jsx'));
 const AdminPage = lazy(() => import('./pages/AdminPage.jsx'));
 const EstimatesPage = lazy(() => import('./pages/admin/EstimatesPage.jsx'));
 const QuotesPage = lazy(() => import('./pages/admin/QuotesPage.jsx'));
@@ -15,6 +16,7 @@ const QuotePage = lazy(() => import('./pages/admin/QuotePage.jsx'));
 const SchedulePage = lazy(() => import('./pages/admin/SchedulePage.jsx'));
 const JobPage = lazy(() => import('./pages/admin/JobPage.jsx'));
 const OrderPage = lazy(() => import('./pages/admin/OrderPage.jsx'));
+const PricesPage = lazy(() => import('./pages/admin/PricesPage.jsx'));
 
 // Shown for a moment while a page above downloads
 const cardLoading = <div style={{ background: 'var(--navy)', minHeight: '100vh' }} />;
@@ -29,6 +31,15 @@ export default function App() {
           element={
             <Suspense fallback={<div className="section dark" />}>
               <WorkPage />
+            </Suspense>
+          }
+        />
+        {/* One page per service: /services/spring-replacement, /services/box-truck-doors... */}
+        <Route
+          path="/services/:slug"
+          element={
+            <Suspense fallback={<div className="section" />}>
+              <ServicePage />
             </Suspense>
           }
         />
@@ -59,6 +70,7 @@ export default function App() {
         <Route path="schedule/:id" element={<Suspense fallback={null}><JobPage /></Suspense>} />
         <Route path="schedule/orders/new" element={<Suspense fallback={null}><OrderPage /></Suspense>} />
         <Route path="schedule/orders/:id" element={<Suspense fallback={null}><OrderPage /></Suspense>} />
+        <Route path="prices" element={<Suspense fallback={null}><PricesPage /></Suspense>} />
       </Route>
     </Routes>
   );
