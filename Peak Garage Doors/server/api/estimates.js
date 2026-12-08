@@ -14,6 +14,7 @@ import {
 import { sendEstimateEmail } from "#utils/email";
 import { createEstimate, markEstimateEmailed, markPhotosStored } from "#db/queries/estimates";
 import { savePhotos } from "#utils/photoStore";
+import { sendEstimateAlert } from "#utils/pushAlert";
 
 const router = new Hono();
 export default router;
@@ -54,7 +55,19 @@ router.post("/", requireBody(["name", "phone", "service"]), async (c) => {
     if (stored) await markPhotosStored(DB, id, stored).catch(() => {});
   }
 
-  // 3. Email it to the business.
+  // 3. Buzz the team's phones (Pushover). Runs in the background so the customer
+  // isn't kept waiting; skipped if the Pushover secrets aren't set.
+  const adminUrl = `${new URL(c.req.url).origin}/admin`;
+  const alert = sendEstimateAlert(c.env, { ...estimate, id }, photos, adminUrl);
+  try {
+    // waitUntil = "finish this after the response is sent" (Cloudflare only;
+    // in Express you'd just not await it).
+    c.executionCtx.waitUntil(alert);
+  } catch {
+    await alert; // no executionCtx (some local tests): just wait for it
+  }
+
+  // 4. Email it to the business.
   // The id goes in the email ("Estimate #12") so you can find it in the database.
   const emailed = await sendEstimateEmail(
     c.env,
