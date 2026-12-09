@@ -1,5 +1,5 @@
 // Tells the team a payment came in (sent to NOTIFY_EMAIL).
-// Financed payments (Affirm, Afterpay, Klarna) are called out in the subject line.
+// Financed payments (Afterpay, Klarna, Zip) are called out in the subject line.
 import { formatMoney } from "../../src/utils/money.js";
 import { isFinancing, stripeMethodLabel } from "../../src/data/financing.js";
 
