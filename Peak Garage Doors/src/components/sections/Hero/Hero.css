@@ -33,6 +33,19 @@
   .hero h1 { font-size: 34px; }
 }
 
-/* "Financing available" line under the hero buttons */
-.hero-financing { margin-top: 16px; font-size: 15px; color: var(--on-dark, #C9D2DE); }
-.hero-financing strong { color: #fff; }
+/* "Financing available" callout under the hero buttons: an orange badge + the details */
+.hero-financing {
+  display: inline-flex; flex-wrap: wrap; align-items: center; gap: 10px 14px;
+  margin-top: 20px; padding: 12px 16px;
+  border: 1px solid rgba(255, 255, 255, .18); border-left: 4px solid var(--accent);
+  border-radius: 10px; background: rgba(255, 255, 255, .06);
+  font-size: 16px; font-weight: 600; color: #fff;
+}
+.hero-financing-badge {
+  background: var(--accent); color: #fff;
+  font-size: 14px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase;
+  padding: 5px 10px; border-radius: 999px; white-space: nowrap;
+}
+@media (max-width: 640px) {
+  .hero-financing { font-size: 15px; padding: 12px 14px; }
+}
