@@ -17,8 +17,8 @@ export async function addPayment(db, payment) {
   const result = await db
     .prepare(
       `INSERT INTO payments
-         (quote_id, amount_cents, method, kind, stripe_session_id, note, paid_at, recorded_by)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+         (quote_id, amount_cents, method, kind, stripe_session_id, stripe_method, note, paid_at, recorded_by)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
        ON CONFLICT (stripe_session_id) DO NOTHING`,
     )
     .bind(
@@ -27,6 +27,7 @@ export async function addPayment(db, payment) {
       payment.method,
       payment.kind,
       payment.stripe_session_id ?? null,
+      payment.stripe_method ?? null,
       payment.note ?? null,
       payment.paid_at ?? new Date().toISOString(),
       payment.recorded_by,

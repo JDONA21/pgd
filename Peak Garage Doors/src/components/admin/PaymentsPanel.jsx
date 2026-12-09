@@ -4,6 +4,7 @@ import { paymentMethods, paymentKinds, methodLabel } from '../../data/paymentMet
 import { formatMoney, centsToInput } from '../../utils/money.js';
 import { today, formatShortDate } from '../../utils/dates.js';
 import QrCode from '../card/QrCode.jsx';
+import { isFinancing, stripeMethodLabel } from '../../data/financing.js';
 
 const manualMethods = paymentMethods.filter((m) => m.id !== 'stripe');
 const kindLabel = (id) => paymentKinds.find((k) => k.id === id)?.label || id;
@@ -14,7 +15,8 @@ const kindLabel = (id) => paymentKinds.find((k) => k.id === id)?.label || id;
  * `onChange(quote)` gets the quote back from the server after each change.
  */
 export default function PaymentsPanel({ quote, onChange }) {
-  const depositDue = Math.max(quote.deposit_cents - quote.deposit_paid_cents, 0);
+  // Paying in full covers the deposit too, so never more than what's left
+  const depositDue = Math.min(Math.max(quote.deposit_cents - quote.deposit_paid_cents, 0), Math.max(quote.balance_cents, 0));
   const [form, setForm] = useState(null); // the "record a payment" form, while open
   const [qr, setQr] = useState(null); // the pay link, while the QR is showing
   const [confirmId, setConfirmId] = useState(null); // payment being removed
@@ -22,25 +24,26 @@ export default function PaymentsPanel({ quote, onChange }) {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
 
-  const canPayOnline = quote.online_payments && depositDue > 0 && quote.status !== 'declined';
+  // The pay page offers the deposit and pay-in-full, so it's useful while anything is owed
+  const canPayOnline = quote.online_payments && quote.balance_cents > 0 && quote.status !== 'declined';
 
   // While the QR is showing, check every 5 seconds whether the customer has paid
   useEffect(() => {
     if (!qr) return;
-    const startPaid = quote.deposit_paid_cents;
+    const startPaid = quote.paid_cents;
     const timer = setInterval(() => {
       getQuote(quote.id)
         .then(({ quote: fresh }) => {
-          if (fresh.deposit_paid_cents > startPaid) {
+          if (fresh.paid_cents > startPaid) {
             setQr(null);
-            setNotice(`Paid! ${formatMoney(fresh.deposit_paid_cents - startPaid)} received online.`);
+            setNotice(`Paid! ${formatMoney(fresh.paid_cents - startPaid)} received online.`);
             onChange(fresh);
           }
         })
         .catch(() => {}); // a missed check is fine, the next one tries again
     }, 5000);
     return () => clearInterval(timer);
-  }, [qr, quote.id, quote.deposit_paid_cents, onChange]);
+  }, [qr, quote.id, quote.paid_cents, onChange]);
 
   const run = async (action) => {
     setBusy(true);
@@ -124,7 +127,10 @@ export default function PaymentsPanel({ quote, onChange }) {
             <li key={p.id}>
               <div className="admin-pay-row">
                 <span>
-                  <strong>{formatMoney(p.amount_cents)}</strong> · {methodLabel(p.method)} · {kindLabel(p.kind)}
+                  <strong>{formatMoney(p.amount_cents)}</strong> ·{' '}
+                  {p.method === 'stripe' && p.stripe_method ? stripeMethodLabel(p.stripe_method) : methodLabel(p.method)} ·{' '}
+                  {kindLabel(p.kind)}
+                  {isFinancing(p.stripe_method) && <span className="admin-financed"> Financed</span>}
                 </span>
                 <span className="admin-small">{formatShortDate(p.paid_at.slice(0, 10))}</span>
               </div>
@@ -151,7 +157,10 @@ export default function PaymentsPanel({ quote, onChange }) {
 
       {qr && (
         <div className="admin-pay-qr">
-          <p><strong>Have the customer scan this</strong> to pay the {formatMoney(depositDue)} deposit on their phone.</p>
+          <p>
+            <strong>Have the customer scan this</strong> to pay on their phone:{' '}
+            {depositDue > 0 ? `the ${formatMoney(depositDue)} deposit or ` : ''}the full {formatMoney(quote.balance_cents)}.
+          </p>
           <QrCode value={qr} size={220} label={`Pay link for quote #${quote.id}`} />
           <p className="admin-small">Waiting for payment… this updates by itself when they pay.</p>
           <div className="admin-actions">
@@ -200,7 +209,7 @@ export default function PaymentsPanel({ quote, onChange }) {
         <div className="admin-actions">
           {canPayOnline && (
             <button type="button" className="btn btn-primary admin-save" onClick={showQr} disabled={busy}>
-              Scan to pay deposit
+              Scan to pay
             </button>
           )}
           {quote.status !== 'declined' && (

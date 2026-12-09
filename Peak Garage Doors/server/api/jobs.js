@@ -14,6 +14,7 @@ import { validateJob } from "#utils/validateJob";
 import { listJobs, getJob, createJob, updateJob, setJobStatus, deleteJob, markReviewRequested } from "#db/queries/jobs";
 import { getQuote, markQuoteReviewRequested } from "#db/queries/quotes";
 import { sendReviewEmail } from "#utils/reviewEmail";
+import { askForReviewIfPaidInFull } from "#utils/reviewRequest";
 import { business } from "../../src/data/business.js";
 
 const router = new Hono();
@@ -69,6 +70,10 @@ router.patch("/:id/status", async (c) => {
     return c.json({ ok: false, error: "Unknown status." }, 400);
   }
   const saved = await setJobStatus(c.env.DB, job.id, body.status, c.get("adminEmail"));
+  // Just finished and already paid in full? Email the review request (after replying)
+  if (body.status === "done" && saved.quote_id) {
+    c.executionCtx.waitUntil(askForReviewIfPaidInFull(c.env, saved.quote_id));
+  }
   return c.json({ ok: true, job: saved });
 });
 

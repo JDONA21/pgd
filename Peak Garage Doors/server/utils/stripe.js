@@ -40,45 +40,97 @@ async function stripeRequest(env, method, path, data) {
 /** True when the Stripe key is set, so online payments can be offered. */
 export const stripeEnabled = (env) => Boolean(env.STRIPE_SECRET_KEY);
 
+// Financing methods are left off deposits: nobody needs a loan for a deposit, and
+// they cost about twice a card. They stay on for paying in full (or the balance).
+const FINANCING_TYPES = ["affirm", "afterpay_clearpay", "klarna", "zip", "sunbit"];
+// Never offered, even if someone switches them on in the Stripe dashboard by mistake:
+// Amazon Pay (owner's choice) and ACH bank debits (take days to clear, can bounce).
+const NEVER_OFFERED = ["amazon_pay", "us_bank_account"];
+
+/** What the line on Stripe's page says, per payment kind. */
+const CHECKOUT_TEXT = {
+  deposit: (q) => ({
+    name: `Deposit for quote #${q.id}`,
+    description: `${q.deposit_percent}% deposit`,
+  }),
+  balance: (q, paidCents) => ({
+    name: paidCents > 0 ? `Remaining balance for quote #${q.id}` : `Quote #${q.id}, paid in full`,
+    description: paidCents > 0 ? "Balance due" : "Full payment",
+  }),
+};
+
 /**
- * Starts a Stripe Checkout for what's left of a quote's deposit and returns
- * Stripe's page address. `payPath` is this site's pay page for the quote
- * (like /pay/abc123), so the customer comes back there afterwards.
- * `origin` is this site's address (https://peakgaragedoorsco.com, or a preview).
+ * Starts a Stripe Checkout and returns Stripe's page address.
+ *   kind 'deposit'  the quote's deposit (card, Apple Pay, Google Pay... no financing)
+ *   kind 'balance'  everything still owed: pay in full, or the rest after a deposit
+ *                   (also offers Affirm / Afterpay / Klarna when they're on in Stripe)
+ * `paidCents` is what's already paid (only used for the wording).
+ * `payPath` is this site's pay page for the quote (like /pay/abc123), so the customer
+ * comes back there; `origin` is this site's address (live site or a preview).
  */
-export async function createDepositCheckout(env, quote, amountCents, origin, payPath) {
-  const session = await stripeRequest(env, "POST", "/checkout/sessions", {
+export async function createQuoteCheckout(env, quote, { kind, amountCents, paidCents = 0 }, origin, payPath) {
+  const text = CHECKOUT_TEXT[kind](quote, paidCents);
+  const where = quote.customer_address || "Peak Garage Doors";
+  const data = {
     mode: "payment",
-    // Payment methods (card, Apple Pay, Google Pay, Cash App Pay...) are the ones
-    // turned on in the Stripe dashboard, so none are listed here.
+    // Payment methods come from the Stripe dashboard (Settings > Payment methods).
+    // We always leave out NEVER_OFFERED; deposits also leave out the financing ones.
+    excluded_payment_method_types: kind === "deposit" ? [...NEVER_OFFERED, ...FINANCING_TYPES] : NEVER_OFFERED,
     line_items: [
       {
         quantity: 1,
         price_data: {
           currency: "usd",
           unit_amount: amountCents,
-          product_data: {
-            name: `Deposit for quote #${quote.id}`,
-            description: `${quote.deposit_percent}% deposit · ${quote.customer_address || "Peak Garage Doors"}`.slice(0, 250),
-          },
+          product_data: { name: text.name, description: `${text.description} · ${where}`.slice(0, 250) },
         },
       },
     ],
     customer_email: quote.customer_email || undefined,
     client_reference_id: String(quote.id),
-    metadata: { quote_id: String(quote.id), kind: "deposit" },
+    metadata: { quote_id: String(quote.id), kind },
     payment_intent_data: {
-      description: `Peak Garage Doors deposit, quote #${quote.id}`,
-      metadata: { quote_id: String(quote.id), kind: "deposit" },
+      description: `Peak Garage Doors ${kind === "deposit" ? "deposit" : "payment"}, quote #${quote.id}`,
+      metadata: { quote_id: String(quote.id), kind },
     },
     // An unused checkout closes after 2 hours, so an old tab can't pay twice later
     expires_at: Math.floor(Date.now() / 1000) + 2 * 60 * 60,
     // {CHECKOUT_SESSION_ID} is filled in by Stripe, so our page can check the payment
     success_url: `${origin}${payPath}?status=success&session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${origin}${payPath}?status=canceled`,
-  });
+  };
+
+  let session;
+  try {
+    session = await stripeRequest(env, "POST", "/checkout/sessions", data);
+  } catch (err) {
+    // Safety net: if Stripe ever refuses the exclusion list, take the deposit anyway
+    // rather than leaving the customer stuck (financing might show on that one deposit).
+    if (!/excluded_payment_method_types/.test(err.message)) throw err;
+    console.error("Stripe refused excluded_payment_method_types, retrying without it:", err.message);
+    session = await stripeRequest(env, "POST", "/checkout/sessions", { ...data, excluded_payment_method_types: undefined });
+  }
   if (!session.url) throw new Error("Stripe checkout has no address.");
   return session.url;
+}
+
+/**
+ * Which payment method the customer picked ('card', 'affirm', 'klarna'...), or null.
+ * The checkout session doesn't say, so we ask for its payment.
+ */
+export async function getPaymentMethodType(env, paymentIntentId) {
+  if (!paymentIntentId || typeof paymentIntentId !== "string") return null;
+  try {
+    const intent = await stripeRequest(
+      env,
+      "GET",
+      `/payment_intents/${encodeURIComponent(paymentIntentId)}?expand[]=payment_method`,
+    );
+    return intent.payment_method?.type || null;
+  } catch (err) {
+    console.error("Could not look up the payment method:", err.message);
+    return null; // the payment still saves; it just won't say which method
+  }
 }
 
 /** One checkout session from Stripe (to check whether it was paid). */

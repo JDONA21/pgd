@@ -10,7 +10,7 @@
 // the STRIPE_WEBHOOK_SECRET secret.
 import { Hono } from "hono";
 import { verifyStripeSignature } from "#utils/stripe";
-import { recordStripeDeposit } from "#utils/stripePayments";
+import { recordStripePayment } from "#utils/stripePayments";
 
 const router = new Hono();
 export default router;
@@ -29,7 +29,7 @@ router.post("/webhook", async (c) => {
   const event = JSON.parse(body);
   if (EVENTS.includes(event.type)) {
     // A failure here answers 500, so Stripe tries again later
-    await recordStripeDeposit(c.env, event.data.object, new URL(c.req.url).origin);
+    await recordStripePayment(c.env, event.data.object, new URL(c.req.url).origin);
   }
   // Every other event: say "got it" so Stripe doesn't keep sending it
   return c.json({ ok: true });

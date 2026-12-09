@@ -233,6 +233,7 @@
 .admin-paid, .admin-due { display: inline-block; font-size: 12px; font-weight: 700; padding: 1px 8px; border-radius: 999px; }
 .admin-paid { background: #DCFCE7; color: #15803D; }
 .admin-due { background: #FFF1E8; color: var(--accent-dark); }
+.admin-financed { display: inline-block; margin-left: 6px; font-size: 12px; font-weight: 700; padding: 1px 8px; border-radius: 999px; background: #EEF2FF; color: #3730A3; }
 .admin-pay-list { list-style: none; padding: 0; margin: 0 0 12px; }
 .admin-pay-list li { border-top: 1px solid #E2E6EC; padding: 8px 0; }
 .admin-pay-row { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }

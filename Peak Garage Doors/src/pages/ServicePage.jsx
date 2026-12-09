@@ -5,6 +5,7 @@ import { galleryItems } from '../data/gallery.js';
 import { business, phoneHref, smsHref } from '../data/business.js';
 import { serviceAreas } from '../data/serviceAreas.js';
 import Estimate from '../components/sections/Estimate/Estimate.jsx';
+import { financing, financingShort } from '../data/financing.js';
 import NotFoundPage from './NotFoundPage.jsx';
 import './ServicePage.css';
 
@@ -88,6 +89,7 @@ export default function ServicePage() {
             <li>1-year craftsmanship warranty</li>
             <li>Family-owned since {business.founded}</li>
             <li>Military discount</li>
+            {financing.available && <li>{financingShort}</li>}
             <li>Se habla español</li>
           </ul>
         </div>

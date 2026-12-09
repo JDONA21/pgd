@@ -20,3 +20,9 @@
   .pay-card { padding: 24px 18px; }
   .pay-card h1 { font-size: 24px; }
 }
+/* Deposit / pay in full choices */
+.pay-options { display: grid; gap: 16px; }
+.pay-option .pay-small { margin-top: 6px; }
+.btn-outline-dark { border: 2px solid var(--navy); color: var(--navy); background: #fff; }
+.btn-outline-dark:hover { background: var(--navy); color: #fff; }
+.pay-financing { color: var(--navy); font-weight: 600; }

@@ -32,3 +32,7 @@
 @media (max-width: 360px) {
   .hero h1 { font-size: 34px; }
 }
+
+/* "Financing available" line under the hero buttons */
+.hero-financing { margin-top: 16px; font-size: 15px; color: var(--on-dark, #C9D2DE); }
+.hero-financing strong { color: #fff; }

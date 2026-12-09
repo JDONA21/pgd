@@ -1,6 +1,7 @@
-// Asks a customer for a review once their quote is paid in full.
-// Runs after every payment: the online (Stripe) one and ones the team records by hand.
-// A deposit alone doesn't count, because the work hasn't happened yet.
+// Asks a customer for a review once their quote is paid in full AND the job is done.
+// Runs after every payment (online or recorded by hand) and when a job is marked Done,
+// so it goes out at whichever of the two happens last. Paying in full before the
+// work (for example with financing) waits until the job is finished.
 // Each customer is asked once: quotes.review_requested_at remembers it (the job page's
 // "Ask for a review" button sets it too).
 import { business } from "../../src/data/business.js";
@@ -18,6 +19,12 @@ export async function askForReviewIfPaidInFull(env, quoteId) {
 
     const paid = await paidTotals(env.DB, quote.id);
     if (paid.total < quote.total_cents) return false; // still owes something
+
+    const job = await env.DB
+      .prepare("SELECT id FROM jobs WHERE quote_id = ? AND status = 'done' LIMIT 1")
+      .bind(quote.id)
+      .first();
+    if (!job) return false; // work not finished yet
 
     const sent = await sendReviewEmail(env, { to: quote.customer_email, customerName: quote.customer_name });
     if (!sent.ok) return false;
