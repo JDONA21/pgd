@@ -11,8 +11,8 @@ export const financing = {
   providers: ['Affirm', 'Afterpay', 'Klarna', 'Zip'],
 };
 
-export const financingShort = 'Financing available';
-export const financingLine = 'Pay over time with Affirm, Afterpay, Klarna or Zip. Subject to approval.';
+export const financingShort = 'Ask us about financing';
+export const financingLine = 'We now offer Affirm, Zip, Klarna and Afterpay. Subject to approval.';
 
 // Stripe's names for these payment methods
 export const FINANCING_TYPES = ['affirm', 'afterpay_clearpay', 'klarna', 'zip'];
