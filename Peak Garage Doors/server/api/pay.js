@@ -1,15 +1,17 @@
-// Public pay API: /api/pay/...  For customers paying a quote's deposit online.
+// Public pay API: /api/pay/...  For customers paying a quote online: the deposit,
+// or the whole thing (pay in full, or the balance after a deposit).
 // No sign-in: the long random code in the link (quotes.pay_token) is the key.
 // It only shows what the customer's own quote email already says.
 //
 //   GET  /api/pay/confirm?session_id=…  after Stripe: was it paid? (saves the payment)
-//   GET  /api/pay/:token                the deposit due for that quote
-//   POST /api/pay/:token/checkout       start a Stripe checkout, answers { url }
+//   GET  /api/pay/:token                what's due on that quote
+//   POST /api/pay/:token/checkout       { option: 'deposit' | 'full' } start a Stripe
+//                                       checkout, answers { url }
 import { Hono } from "hono";
 import { getQuoteByPayToken, paidTotals } from "#db/queries/payments";
 import { getQuote } from "#db/queries/quotes";
-import { createDepositCheckout, getCheckoutSession, stripeEnabled } from "#utils/stripe";
-import { recordStripeDeposit } from "#utils/stripePayments";
+import { createQuoteCheckout, getCheckoutSession, stripeEnabled } from "#utils/stripe";
+import { recordStripePayment } from "#utils/stripePayments";
 import { today } from "../../src/utils/dates.js";
 
 const router = new Hono();
@@ -25,18 +27,29 @@ const TOKEN = /^[a-f0-9]{64}$/;
 const originOf = (c) => new URL(c.req.url).origin;
 
 /**
- * Where a quote stands for paying online:
- * 'due' (can pay), 'paid', 'closed' (declined), 'expired', 'none' (no deposit).
+ * Where a quote stands for paying online.
+ *   state: 'due' (something to pay), 'paid' (nothing left), 'closed' (declined),
+ *          'expired' (past valid_until and never approved)
+ *   deposit_due_cents  deposit still owed (0 once it's paid, or if there's no deposit)
+ *   balance_cents      everything still owed (what "Pay in full" charges)
+ * The amounts are worked out here on the server, never taken from the browser.
  */
 async function payState(db, quote) {
   const paid = await paidTotals(db, quote.id);
-  const due = Math.max(quote.deposit_cents - paid.deposit, 0);
+  const balance = Math.max(quote.total_cents - paid.total, 0);
+  // A deposit only makes sense before anything else is paid toward the job
+  const depositDue = Math.min(Math.max(quote.deposit_cents - paid.deposit, 0), balance);
   let state = "due";
   if (quote.status === "declined") state = "closed";
-  else if (!quote.deposit_cents) state = "none";
-  else if (due === 0) state = "paid";
+  else if (balance === 0) state = "paid";
   else if (quote.valid_until && quote.valid_until < today() && quote.status !== "accepted") state = "expired";
-  return { state, due_cents: due, paid_cents: paid.deposit };
+  return {
+    state,
+    deposit_due_cents: depositDue,
+    balance_cents: balance,
+    paid_cents: paid.total,
+    deposit_paid_cents: paid.deposit,
+  };
 }
 
 // Only what the customer needs: no phone, email or line prices
@@ -71,7 +84,7 @@ router.get("/confirm", async (c) => {
     console.error(err);
     return c.json({ ok: false, error: "We couldn't check the payment right now." }, 502);
   }
-  const result = await recordStripeDeposit(c.env, session, originOf(c));
+  const result = await recordStripePayment(c.env, session, originOf(c));
   if (!result.paid) return c.json({ ok: true, paid: false });
 
   const quote = await getQuote(c.env.DB, result.quote.id);
@@ -79,6 +92,7 @@ router.get("/confirm", async (c) => {
     ok: true,
     paid: true,
     amount_cents: result.amount_cents,
+    kind: result.kind,
     quote: publicQuote(quote, await payState(c.env.DB, quote)),
   });
 });
@@ -103,19 +117,27 @@ router.post("/:token/checkout", async (c) => {
   const pay = await payState(c.env.DB, quote);
   if (pay.state !== "due") {
     const messages = {
-      paid: "Your deposit is already paid. Thank you!",
+      paid: "This quote is already paid. Thank you!",
       closed: "This quote is closed. Please call us.",
       expired: "This quote has expired. Please call us for an updated quote.",
-      none: "This quote has no deposit to pay.",
     };
     return c.json({ ok: false, error: messages[pay.state] }, 400);
   }
 
+  // Express: const { option } = req.body
+  const body = await c.req.json().catch(() => ({}));
+  const option = body?.option === "full" ? "full" : "deposit";
+  if (option === "deposit" && pay.deposit_due_cents === 0) {
+    return c.json({ ok: false, error: "No deposit is due. You can pay the balance instead." }, 400);
+  }
+
   try {
-    const url = await createDepositCheckout(
+    const url = await createQuoteCheckout(
       c.env,
       quote,
-      pay.due_cents,
+      option === "full"
+        ? { kind: "balance", amountCents: pay.balance_cents, paidCents: pay.paid_cents }
+        : { kind: "deposit", amountCents: pay.deposit_due_cents },
       originOf(c),
       `/pay/${c.req.param("token")}`,
     );

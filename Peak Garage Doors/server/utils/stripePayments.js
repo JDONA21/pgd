@@ -1,4 +1,5 @@
-// Saves an online (Stripe) deposit once Stripe says it's paid.
+// Saves an online (Stripe) payment once Stripe says it's paid: a deposit, or paying
+// in full / the remaining balance (which may be financed with Afterpay, Klarna or Zip).
 // Called from two places, and either one may come first:
 //   - the customer's "thank you" page (it asks Stripe whether the checkout was paid)
 //   - Stripe's webhook notice (arrives even if the customer closed the tab)
@@ -7,22 +8,27 @@
 import { getQuote, setQuoteStatus } from "#db/queries/quotes";
 import { getEstimate, setEstimateStatus } from "#db/queries/estimates";
 import { addPayment } from "#db/queries/payments";
+import { getPaymentMethodType } from "#utils/stripe";
 import { sendPaymentEmail } from "#utils/paymentEmail";
 import { askForReviewIfPaidInFull } from "#utils/reviewRequest";
+import { isFinancing, stripeMethodLabel } from "../../src/data/financing.js";
 
 const RECORDED_BY = "stripe";
+const KINDS = ["deposit", "balance"];
 
 /**
  * `session` is a Stripe checkout session object.
  * Returns { paid: false } if it isn't paid (yet), otherwise
- * { paid: true, quote, amount_cents, isNew } (isNew is false if it was saved before).
+ * { paid: true, quote, amount_cents, kind, isNew } (isNew is false if it was saved before).
  */
-export async function recordStripeDeposit(env, session, origin) {
+export async function recordStripePayment(env, session, origin) {
   if (session?.object !== "checkout.session" || session.payment_status !== "paid") {
     return { paid: false };
   }
   const quoteId = Number(session.metadata?.quote_id);
   if (!Number.isInteger(quoteId) || quoteId <= 0) return { paid: false };
+  // Checkouts made before pay-in-full existed have no kind: those were deposits
+  const kind = KINDS.includes(session.metadata?.kind) ? session.metadata.kind : "deposit";
 
   const quote = await getQuote(env.DB, quoteId);
   if (!quote) {
@@ -30,19 +36,29 @@ export async function recordStripeDeposit(env, session, origin) {
     return { paid: false };
   }
 
+  // Card, Klarna, Zip...? Asked only for new payments (a repeat notice skips it below).
+  const method = await getPaymentMethodType(env, session.payment_intent);
+  const how = isFinancing(method)
+    ? `Financed with ${stripeMethodLabel(method)}`
+    : method
+      ? `Paid online (${stripeMethodLabel(method)})`
+      : "Paid online";
+  const email = session.customer_details?.email;
+
   const payment = await addPayment(env.DB, {
     quote_id: quote.id,
     amount_cents: session.amount_total,
     method: "stripe",
-    kind: "deposit",
+    kind,
     stripe_session_id: session.id,
-    note: session.customer_details?.email ? `Paid online by ${session.customer_details.email}` : "Paid online",
+    stripe_method: method,
+    note: email ? `${how} by ${email}` : how,
     paid_at: new Date((session.created || Date.now() / 1000) * 1000).toISOString(),
     recorded_by: RECORDED_BY,
   });
-  if (!payment) return { paid: true, quote, amount_cents: session.amount_total, isNew: false };
+  if (!payment) return { paid: true, quote, amount_cents: session.amount_total, kind, isNew: false };
 
-  // Paying the deposit means the customer approved the quote.
+  // Paying online means the customer approved the quote.
   // A declined quote stays declined (the team sorts that out with the customer).
   let saved = quote;
   if (quote.status === "draft" || quote.status === "sent") {
@@ -56,7 +72,7 @@ export async function recordStripeDeposit(env, session, origin) {
   }
 
   await sendPaymentEmail(env, saved, payment, origin);
-  // Paid in full online? Ask for a review (does nothing for a deposit only)
+  // Paid in full and the job is done? Ask for a review (does nothing otherwise)
   await askForReviewIfPaidInFull(env, saved.id);
-  return { paid: true, quote: saved, amount_cents: payment.amount_cents, isNew: true };
+  return { paid: true, quote: saved, amount_cents: payment.amount_cents, kind, isNew: true };
 }

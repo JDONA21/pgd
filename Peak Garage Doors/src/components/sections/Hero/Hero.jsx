@@ -1,5 +1,6 @@
 import { business, phoneHref, smsHref } from '../../../data/business.js';
 import { heroChecks } from '../../../data/content.js';
+import { financing, financingShort, financingLine } from '../../../data/financing.js';
 import './Hero.css';
 
 export default function Hero() {
@@ -17,6 +18,12 @@ export default function Hero() {
             <a href="#estimate" className="btn btn-primary btn-lg">Get a Free Estimate</a>
             <a href={phoneHref} className="btn btn-outline btn-lg">Call {business.phone}</a>
           </div>
+          {/* Shows only once financing is switched on (src/data/financing.js) */}
+          {financing.available && (
+            <p className="hero-financing">
+              <strong>{financingShort}.</strong> {financingLine}
+            </p>
+          )}
         </div>
 
         <aside className="hero-card">

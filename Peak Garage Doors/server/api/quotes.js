@@ -155,9 +155,9 @@ router.post("/:id/send", async (c) => {
     return c.json({ ok: false, error: "Add the customer's email and save, then send." }, 400);
   }
 
-  // "Pay deposit" button, when online payments are set up and there's a deposit
+  // "Pay online" button (deposit or pay in full), when online payments are set up
   const payUrl =
-    stripeEnabled(c.env) && quote.deposit_cents > 0
+    stripeEnabled(c.env) && quote.total_cents > 0
       ? payUrlFor(c, await ensurePayToken(c.env.DB, quote.id))
       : null;
   const result = await sendQuoteEmail(c.env, quote, c.get("adminEmail"), payUrl);

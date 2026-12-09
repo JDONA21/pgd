@@ -2,6 +2,7 @@
 // Uses FROM_EMAIL (your verified domain). Resend's test sender can't email customers.
 import { business } from "../../src/data/business.js";
 import { formatMoney } from "../../src/utils/money.js";
+import { financing, financingLine } from "../../src/data/financing.js";
 
 // The logo is a PNG on the live site: many email apps (like Outlook) can't show .webp.
 // Its navy background is part of the picture, so it still shows when a phone's
@@ -93,7 +94,14 @@ function toText(q, payUrl) {
     ...(q.tax_cents ? [`Subtotal: ${formatMoney(q.subtotal_cents)}`, `Tax (${q.tax_percent}%): ${formatMoney(q.tax_cents)}`] : []),
     `Total: ${formatMoney(q.total_cents)}`,
     ...(q.deposit_cents ? [`${depositLine(q)}.`] : []),
-    ...(payUrl ? [`Approve and pay your deposit online: ${payUrl}`] : []),
+    ...(payUrl
+      ? [
+          q.deposit_cents
+            ? `Approve online: pay your deposit or the full amount at ${payUrl}`
+            : `Approve and pay online: ${payUrl}`,
+          ...(financing.available ? [financingLine] : []),
+        ]
+      : []),
     ...(q.valid_until ? [`Valid until ${formatDate(q.valid_until)}`] : []),
     ...(q.notes ? ["", q.notes] : []),
     "",
@@ -130,8 +138,9 @@ function toHtml(q, payUrl) {
       ${row("Total", formatMoney(q.total_cents), true)}
     </table>
     ${q.deposit_cents ? `<p style="margin:14px 0 0;padding:10px 12px;background:#FFF1E8;border-radius:8px"><strong>${esc(depositLine(q))}.</strong></p>` : ""}
-    ${payUrl ? `<p style="margin:16px 0 0;text-align:center"><a href="${esc(payUrl)}" style="display:inline-block;background:#C2410C;color:#ffffff;text-decoration:none;font-weight:700;font-size:16px;padding:14px 26px;border-radius:8px">Approve &amp; pay ${esc(formatMoney(q.deposit_cents))} deposit</a></p>
-    <p style="margin:8px 0 0;text-align:center;color:#4A5568;font-size:13px">Secure payment by card, Apple Pay, Google Pay or Cash App Pay.</p>` : ""}
+    ${payUrl ? `<p style="margin:16px 0 0;text-align:center"><a href="${esc(payUrl)}" style="display:inline-block;background:#C2410C;color:#ffffff;text-decoration:none;font-weight:700;font-size:16px;padding:14px 26px;border-radius:8px">${q.deposit_cents ? `Approve &amp; pay ${esc(formatMoney(q.deposit_cents))} deposit` : `Approve &amp; pay ${esc(formatMoney(q.total_cents))}`}</a></p>
+    <p style="margin:8px 0 0;text-align:center;color:#4A5568;font-size:13px">${q.deposit_cents ? "Or pay the full amount on the same page. " : ""}Secure payment by card, Apple Pay or Google Pay.</p>
+    ${financing.available ? `<p style="margin:8px 0 0;text-align:center;color:#0F1B2D;font-size:14px;font-weight:700">${esc(financingLine)}</p>` : ""}` : ""}
     ${q.valid_until ? `<p style="margin:6px 0 0;color:#4A5568">Valid until ${esc(formatDate(q.valid_until))}</p>` : ""}
     ${q.notes ? `<p style="margin:16px 0 0;padding:12px;background:#F4F5F7;border-radius:8px;white-space:pre-wrap">${esc(q.notes).replace(/\n/g, "<br>")}</p>` : ""}
     <p style="margin:20px 0 0">Questions, or ready to schedule? Call or text <a href="${tel}" style="color:#C2410C;font-weight:700">${esc(business.phone)}</a>, or just reply to this email.</p>

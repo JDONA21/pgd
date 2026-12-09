@@ -16,9 +16,16 @@ async function request(path, options = {}) {
 /** What's due on the quote this link belongs to. */
 export const getPayInfo = (token) => request(`/${encodeURIComponent(token)}`);
 
-/** Starts Stripe's checkout and returns { url } to send the customer to. */
-export const startCheckout = (token) =>
-  request(`/${encodeURIComponent(token)}/checkout`, { method: 'POST' });
+/**
+ * Starts Stripe's checkout and returns { url } to send the customer to.
+ * option: 'deposit' or 'full' (pay in full / the remaining balance).
+ */
+export const startCheckout = (token, option = 'deposit') =>
+  request(`/${encodeURIComponent(token)}/checkout`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ option }),
+  });
 
 /** After Stripe: was the checkout paid? (This also saves the payment.) */
 export const confirmPayment = (sessionId) =>
