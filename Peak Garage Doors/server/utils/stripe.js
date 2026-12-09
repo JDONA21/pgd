@@ -42,10 +42,10 @@ export const stripeEnabled = (env) => Boolean(env.STRIPE_SECRET_KEY);
 
 // Financing methods are left off deposits: nobody needs a loan for a deposit, and
 // they cost about twice a card. They stay on for paying in full (or the balance).
-const FINANCING_TYPES = ["afterpay_clearpay", "klarna", "zip", "sunbit"];
+const FINANCING_TYPES = ["affirm", "afterpay_clearpay", "klarna", "zip", "sunbit"];
 // Never offered, even if someone switches them on in the Stripe dashboard by mistake:
-// Amazon Pay and Affirm (owner's choice) and ACH bank debits (take days to clear, can bounce).
-const NEVER_OFFERED = ["amazon_pay", "affirm", "us_bank_account"];
+// Amazon Pay (owner's choice) and ACH bank debits (take days to clear, can bounce).
+const NEVER_OFFERED = ["amazon_pay", "us_bank_account"];
 
 /** What the line on Stripe's page says, per payment kind. */
 const CHECKOUT_TEXT = {
@@ -63,7 +63,7 @@ const CHECKOUT_TEXT = {
  * Starts a Stripe Checkout and returns Stripe's page address.
  *   kind 'deposit'  the quote's deposit (card, Apple Pay, Google Pay... no financing)
  *   kind 'balance'  everything still owed: pay in full, or the rest after a deposit
- *                   (also offers Afterpay / Klarna / Zip when they're on in Stripe)
+ *                   (also offers Affirm / Afterpay / Klarna / Zip when they're on in Stripe)
  * `paidCents` is what's already paid (only used for the wording).
  * `payPath` is this site's pay page for the quote (like /pay/abc123), so the customer
  * comes back there; `origin` is this site's address (live site or a preview).

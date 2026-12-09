@@ -1,5 +1,5 @@
 // Saves an online (Stripe) payment once Stripe says it's paid: a deposit, or paying
-// in full / the remaining balance (which may be financed with Afterpay, Klarna or Zip).
+// in full / the remaining balance (which may be financed with Affirm, Afterpay, Klarna or Zip).
 // Called from two places, and either one may come first:
 //   - the customer's "thank you" page (it asks Stripe whether the checkout was paid)
 //   - Stripe's webhook notice (arrives even if the customer closed the tab)

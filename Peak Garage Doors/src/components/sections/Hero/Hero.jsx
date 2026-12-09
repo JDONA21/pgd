@@ -21,7 +21,8 @@ export default function Hero() {
           {/* Shows only once financing is switched on (src/data/financing.js) */}
           {financing.available && (
             <p className="hero-financing">
-              <strong>{financingShort}.</strong> {financingLine}
+              <span className="hero-financing-badge">{financingShort}</span>
+              <span>{financingLine}</span>
             </p>
           )}
         </div>
