@@ -29,3 +29,7 @@ dist-ssr
 .env
 .env.*
 !.env.example
+
+# Database backups (contain customer info; never commit)
+backup-*.sql
+*.sql.bak
