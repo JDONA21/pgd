@@ -8,7 +8,7 @@
 // Wording rule: no rates, monthly amounts or "0% APR" claims (those come with lending rules).
 // Just say it's available and subject to approval.
 export const financing = {
-  available: false,
+  available: true,
   providers: ['Afterpay', 'Klarna', 'Zip'],
 };
 
