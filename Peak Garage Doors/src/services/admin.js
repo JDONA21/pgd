@@ -130,3 +130,14 @@ export const saveProduct = (id, product) =>
   request(`/products/${id}`, { method: 'PUT', body: JSON.stringify(product) });
 
 export const deleteProduct = (id) => request(`/products/${id}`, { method: 'DELETE' });
+
+// ---- Warranties ----
+/** Search warranties by name, phone, email, address, W-number or quote #. Empty = newest. */
+export const getWarranties = (q = '') => request(`/warranties${q ? `?q=${encodeURIComponent(q)}` : ''}`);
+export const getWarranty = (id) => request(`/warranties/${id}`);
+/** Backup for the automatic one: creates the warranty for a paid-in-full quote. */
+export const createWarranty = (quoteId) =>
+  request('/warranties', { method: 'POST', body: JSON.stringify({ quote_id: quoteId }) });
+export const updateWarranty = (id, notes) =>
+  request(`/warranties/${id}`, { method: 'PATCH', body: JSON.stringify({ notes }) });
+export const deleteWarranty = (id) => request(`/warranties/${id}`, { method: 'DELETE' });

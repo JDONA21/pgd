@@ -19,6 +19,7 @@ import QuoteReview from '../../components/admin/QuoteReview.jsx';
 import PaymentsPanel from '../../components/admin/PaymentsPanel.jsx';
 import ProductPicker from '../../components/admin/ProductPicker.jsx';
 import { isMilitaryLine } from '../../utils/militaryDiscount.js';
+import { warrantyLabel } from '../../data/warranty.js';
 
 // /admin/quotes/new            a blank quote (phone or walk-in customer)
 // /admin/quotes/new?estimate=5 a quote filled in from estimate request #5
@@ -33,12 +34,13 @@ export default function QuotePage() {
 
 // Each line needs a steady key so React keeps the right box focused while typing
 let nextKey = 1;
-const newLine = (description = '', price = '') => ({ key: nextKey++, description, price });
+// warranty_months comes from the price list item (null for lines typed by hand)
+const newLine = (description = '', price = '', warranty_months = null) => ({ key: nextKey++, description, price, warranty_months });
 
 // Adds price list items to a quote's lines (name + selling price, never the cost).
 // They fill an empty last line, and go above a military discount so that stays last.
 const withProducts = (items, products) => {
-  const added = products.map((p) => newLine(p.name, centsToInput(p.price_cents)));
+  const added = products.map((p) => newLine(p.name, centsToInput(p.price_cents), p.warranty_months ?? null));
   let lines = items;
   const last = lines[lines.length - 1];
   if (last && !last.description.trim() && !toCents(last.price)) lines = lines.slice(0, -1);
@@ -68,7 +70,7 @@ const toForm = (q) => ({
   customer_email: q.customer_email || '',
   customer_address: q.customer_address || '',
   job_description: q.job_description || '',
-  items: q.items.map((i) => newLine(i.description, centsToInput(i.price_cents))),
+  items: q.items.map((i) => newLine(i.description, centsToInput(i.price_cents), i.warranty_months ?? null)),
   tax_percent: q.tax_percent ? String(q.tax_percent) : '',
   deposit_percent: String(q.deposit_percent ?? 50),
   valid_until: q.valid_until || '',
@@ -78,7 +80,7 @@ const toForm = (q) => ({
 // What gets sent to the server (the line keys are only for React)
 const toBody = (form) => ({
   ...form,
-  items: form.items.map(({ description, price }) => ({ description, price })),
+  items: form.items.map(({ description, price, warranty_months }) => ({ description, price, warranty_months })),
 });
 
 function QuoteEditor({ quoteId, estimateId }) {
@@ -369,6 +371,15 @@ function QuoteEditor({ quoteId, estimateId }) {
                 >
                   ×
                 </button>
+                {/* Item warranty from the price list (saved into the warranty when paid in full) */}
+                {line.warranty_months > 0 && !(toCents(line.price) < 0) && (
+                  <p className="admin-line-warranty">
+                    🛡 {warrantyLabel(line.warranty_months)} item warranty
+                    <button type="button" onClick={() => setLine(line.key, 'warranty_months', null)} aria-label={`Remove the warranty from line ${i + 1}`}>
+                      Remove
+                    </button>
+                  </p>
+                )}
               </div>
             ))}
           </div>

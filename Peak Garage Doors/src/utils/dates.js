@@ -42,6 +42,10 @@ export const formatDay = (ymd) =>
 export const formatShortDate = (ymd) =>
   atNoon(ymd).toLocaleDateString('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric' });
 
+/** '2026-12-07' -> 'Dec 7, 2026' */
+export const formatLongDate = (ymd) =>
+  atNoon(ymd).toLocaleDateString('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric', year: 'numeric' });
+
 /** '13:30' -> '1:30 PM' */
 export function formatClock(hhmm) {
   const [h, m] = hhmm.split(':').map(Number);

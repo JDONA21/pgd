@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
-import { getPayLink, addPayment, deletePayment, getQuote } from '../../services/admin.js';
+import { Link } from 'react-router';
+import { getPayLink, addPayment, deletePayment, getQuote, createWarranty } from '../../services/admin.js';
 import { paymentMethods, paymentKinds, methodLabel } from '../../data/paymentMethods.js';
 import { formatMoney, centsToInput } from '../../utils/money.js';
 import { today, formatShortDate } from '../../utils/dates.js';
 import QrCode from '../card/QrCode.jsx';
 import { isFinancing, stripeMethodLabel } from '../../data/financing.js';
+import { warrantyNumber } from '../../data/warranty.js';
 
 const manualMethods = paymentMethods.filter((m) => m.id !== 'stripe');
 const kindLabel = (id) => paymentKinds.find((k) => k.id === id)?.label || id;
@@ -94,6 +96,15 @@ export default function PaymentsPanel({ quote, onChange }) {
       onChange(saved);
     });
 
+  // Backup for the automatic warranty (e.g. if saving it failed when the last payment came in)
+  const makeWarranty = () =>
+    run(async () => {
+      await createWarranty(quote.id);
+      onChange((await getQuote(quote.id)).quote);
+      setNotice('Warranty saved.');
+    });
+  const paidInFull = quote.total_cents > 0 && quote.balance_cents <= 0;
+
   const copyLink = () =>
     navigator.clipboard
       ?.writeText(qr)
@@ -120,6 +131,20 @@ export default function PaymentsPanel({ quote, onChange }) {
         <div><dt>Paid so far</dt><dd>{formatMoney(quote.paid_cents)}</dd></div>
         <div><dt>Balance left</dt><dd><strong>{formatMoney(quote.balance_cents)}</strong></dd></div>
       </dl>
+
+      {/* Saved automatically when the quote is paid in full */}
+      {quote.warranty_id ? (
+        <p className="admin-warranty-link">
+          🛡 Warranty <Link to={`/admin/warranties/${quote.warranty_id}`}>{warrantyNumber(quote.warranty_id)}</Link> saved
+        </p>
+      ) : (
+        paidInFull && (
+          <p className="admin-warranty-link">
+            Paid in full, but no warranty saved yet.{' '}
+            <button type="button" className="admin-button-light" onClick={makeWarranty} disabled={busy}>Create warranty</button>
+          </p>
+        )
+      )}
 
       {quote.payments.length > 0 && (
         <ul className="admin-pay-list">

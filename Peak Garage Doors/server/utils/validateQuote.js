@@ -1,4 +1,5 @@
 import { toCents, quoteTotals, depositFor } from "../../src/utils/money.js";
+import { cleanWarrantyMonths } from "../../src/data/warranty.js";
 
 export const MAX_ITEMS = 30;
 const MAX_LINE_CENTS = 100_000_00; // $100,000 per line is plenty for garage doors
@@ -46,7 +47,8 @@ export function validateQuote(body) {
     if (!description) return fail(`Line ${i + 1} needs a description.`);
     if (price === null) return fail(`Line ${i + 1} needs a price, like 450 or 450.00.`);
     if (Math.abs(price) > MAX_LINE_CENTS) return fail(`Line ${i + 1}'s price is too large.`);
-    items.push({ description, price_cents: price });
+    // A line added from the price list may carry that item's warranty length
+    items.push({ description, price_cents: price, warranty_months: cleanWarrantyMonths(raw?.warranty_months) });
   }
 
   // ---- Tax, deposit, valid-until ----
