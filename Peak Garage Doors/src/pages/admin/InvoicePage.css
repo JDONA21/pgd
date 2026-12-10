@@ -1,0 +1,44 @@
+/* Printable invoice / receipt (admin). Looks like paper on screen; prints as one page. */
+.invoice { max-width: 760px; margin: 16px auto; padding: 36px 40px; background: #fff; border: 1px solid #E2E6EC; border-radius: 10px; color: #0F1B2D; font-size: 15px; line-height: 1.5; }
+.invoice h2, .invoice h3, .invoice p { margin: 0; }
+.invoice-head { display: flex; justify-content: space-between; gap: 24px; padding-bottom: 20px; border-bottom: 3px solid var(--accent, #C2410C); }
+.invoice-logo { height: 64px; width: auto; margin-bottom: 8px; }
+.invoice-biz { font-size: 13px; color: #4A5568; }
+.invoice-title { text-align: right; }
+.invoice-title h2 { font-size: 30px; letter-spacing: .06em; }
+.invoice-title p { font-size: 14px; color: #4A5568; }
+.invoice-stamp { display: inline-block; margin-top: 10px !important; padding: 4px 12px; border: 2px solid #166534; border-radius: 6px; color: #166534 !important; font-weight: 800; letter-spacing: .08em; }
+.invoice-parties { display: flex; flex-wrap: wrap; gap: 24px 64px; margin: 20px 0; }
+.invoice h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: #6B7280; margin-bottom: 4px; }
+.invoice-job { margin-bottom: 16px !important; padding: 10px 12px; background: #F8FAFC; border-radius: 6px; }
+.invoice-table { width: 100%; border-collapse: collapse; }
+.invoice-table th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: #6B7280; border-bottom: 1px solid #CBD5E1; padding: 8px 0; }
+.invoice-table td { padding: 9px 0; border-bottom: 1px solid #EEF1F5; vertical-align: top; }
+.invoice-table td small { color: #166534; }
+.invoice-table .num { text-align: right; white-space: nowrap; padding-left: 16px; }
+.invoice-table tfoot td { border-bottom: 0; padding: 5px 0; }
+.invoice-total td { font-size: 18px; font-weight: 800; border-top: 2px solid #0F1B2D !important; padding-top: 10px !important; }
+.invoice-table-small td { font-size: 14px; }
+.invoice-payments, .invoice-warranty { margin-top: 24px; }
+.invoice-balance { margin-top: 12px !important; font-size: 17px; text-align: right; }
+.invoice-balance.paid { color: #166534; font-weight: 700; }
+.invoice-muted { font-size: 13px; color: #6B7280; }
+.invoice-warranty { padding: 14px 16px; border: 1px solid #BBF7D0; background: #F0FDF4; border-radius: 8px; }
+.invoice-warranty ul { list-style: none; margin: 8px 0; padding: 0; }
+.invoice-warranty li { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; font-size: 14px; }
+.invoice-foot { margin-top: 28px; text-align: center; font-weight: 600; color: #4A5568; }
+
+@media (max-width: 560px) {
+  .invoice { padding: 20px 16px; font-size: 14px; }
+  .invoice-head { flex-direction: column; }
+  .invoice-title { text-align: left; }
+}
+
+@media print {
+  /* Only the invoice prints: hide the admin header, menu and buttons */
+  .no-print, .admin-header, .admin-nav { display: none !important; }
+  body, .admin-page { background: #fff !important; }
+  .admin-main { padding: 0 !important; }
+  .invoice { border: 0; margin: 0 auto; padding: 0; max-width: none; }
+  .invoice-warranty { break-inside: avoid; }
+}

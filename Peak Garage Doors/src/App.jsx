@@ -9,6 +9,7 @@ const WorkPage = lazy(() => import('./pages/WorkPage.jsx'));
 const CardPage = lazy(() => import('./pages/CardPage.jsx'));
 const PayPage = lazy(() => import('./pages/PayPage.jsx'));
 const ReviewPage = lazy(() => import('./pages/ReviewPage.jsx'));
+const InvoicePage = lazy(() => import('./pages/admin/InvoicePage.jsx'));
 const WarrantiesPage = lazy(() => import('./pages/admin/WarrantiesPage.jsx'));
 const WarrantyPage = lazy(() => import('./pages/admin/WarrantyPage.jsx'));
 const ReviewQrPage = lazy(() => import('./pages/admin/ReviewQrPage.jsx'));
@@ -70,6 +71,7 @@ export default function App() {
         <Route path="quotes" element={<Suspense fallback={null}><QuotesPage /></Suspense>} />
         <Route path="quotes/new" element={<Suspense fallback={null}><QuotePage /></Suspense>} />
         <Route path="quotes/:id" element={<Suspense fallback={null}><QuotePage /></Suspense>} />
+        <Route path="quotes/:id/invoice" element={<Suspense fallback={null}><InvoicePage /></Suspense>} />
         <Route path="schedule" element={<Suspense fallback={null}><SchedulePage /></Suspense>} />
         <Route path="schedule/new" element={<Suspense fallback={null}><JobPage /></Suspense>} />
         <Route path="schedule/:id" element={<Suspense fallback={null}><JobPage /></Suspense>} />
