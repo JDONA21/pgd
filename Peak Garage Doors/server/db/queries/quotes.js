@@ -11,13 +11,13 @@ const LIST_COLUMNS = `
 /** Statements that replace all lines of a quote with `items`. */
 function replaceItems(db, quoteId, items) {
   const insert = db.prepare(`
-    INSERT INTO quote_items (quote_id, position, description, price_cents)
-    VALUES (?, ?, ?, ?)
+    INSERT INTO quote_items (quote_id, position, description, price_cents, warranty_months)
+    VALUES (?, ?, ?, ?, ?)
   `);
   return [
     db.prepare("DELETE FROM quote_items WHERE quote_id = ?").bind(quoteId),
     ...items.map((item, i) =>
-      insert.bind(quoteId, i + 1, item.description, item.price_cents),
+      insert.bind(quoteId, i + 1, item.description, item.price_cents, item.warranty_months ?? null),
     ),
   ];
 }
@@ -117,7 +117,7 @@ export async function getQuote(db, id) {
   if (!quote) return null;
   const { results } = await db
     .prepare(
-      `SELECT id, position, description, price_cents
+      `SELECT id, position, description, price_cents, warranty_months
        FROM quote_items
        WHERE quote_id = ?
        ORDER BY position`,

@@ -1,6 +1,6 @@
 // Database queries for the price list (admin only).
 
-const FIELDS = ["name", "category", "supplier", "cost_cents", "price_cents", "notes"];
+const FIELDS = ["name", "category", "supplier", "cost_cents", "price_cents", "warranty_months", "notes"];
 
 /** Every item, grouped by category then name. */
 export async function listProducts(db) {

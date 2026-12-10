@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { getProducts } from '../../services/admin.js';
 import { productCategories, categoryLabel } from '../../data/productCategories.js';
 import { formatMoney } from '../../utils/money.js';
+import { warrantyLabel } from '../../data/warranty.js';
 
 /**
  * "+ From price list" on a quote: search the price list and tap an item to add
@@ -65,7 +66,11 @@ export default function ProductPicker({ onPick, onClose }) {
             <button type="button" onClick={() => pick(p)}>
               <span className="admin-picker-name">
                 {p.name}
-                <small>{categoryLabel(p.category)}{p.cost_cents != null && ` · cost ${formatMoney(p.cost_cents)}`}</small>
+                <small>
+                  {categoryLabel(p.category)}
+                  {p.warranty_months > 0 && ` · ${warrantyLabel(p.warranty_months)} warranty`}
+                  {p.cost_cents != null && ` · cost ${formatMoney(p.cost_cents)}`}
+                </small>
               </span>
               <strong>{formatMoney(p.price_cents)}</strong>
             </button>

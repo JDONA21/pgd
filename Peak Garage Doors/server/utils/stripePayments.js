@@ -11,6 +11,7 @@ import { addPayment } from "#db/queries/payments";
 import { getPaymentMethodType } from "#utils/stripe";
 import { sendPaymentEmail } from "#utils/paymentEmail";
 import { askForReviewIfPaidInFull } from "#utils/reviewRequest";
+import { createWarrantyIfPaidInFull } from "#utils/warranties";
 import { isFinancing, stripeMethodLabel } from "../../src/data/financing.js";
 
 const RECORDED_BY = "stripe";
@@ -72,6 +73,8 @@ export async function recordStripePayment(env, session, origin) {
   }
 
   await sendPaymentEmail(env, saved, payment, origin);
+  // Paid in full? Save the warranty (does nothing for a deposit)
+  await createWarrantyIfPaidInFull(env, saved.id, RECORDED_BY);
   // Paid in full and the job is done? Ask for a review (does nothing otherwise)
   await askForReviewIfPaidInFull(env, saved.id);
   return { paid: true, quote: saved, amount_cents: payment.amount_cents, kind, isNew: true };

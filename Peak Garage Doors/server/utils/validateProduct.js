@@ -2,6 +2,7 @@
 // Express comparison: same job as a validation middleware, returns { product, error }.
 import { productCategoryIds } from "../../src/data/productCategories.js";
 import { toCents } from "../../src/utils/money.js";
+import { cleanWarrantyMonths } from "../../src/data/warranty.js";
 
 const MAX_CENTS = 100_000_00; // $100,000: a typo guard
 const text = (value, max) => String(value ?? "").trim().slice(0, max);
@@ -27,6 +28,11 @@ export function validateProduct(body) {
     if (cost > MAX_CENTS) return { error: "That cost looks too large." };
   }
 
+  // Item warranty (optional): 12, 24, 36 or 60 months, or none
+  const rawWarranty = String(body.warranty_months ?? "").trim();
+  const warrantyMonths = rawWarranty === "" || rawWarranty === "0" ? null : cleanWarrantyMonths(rawWarranty);
+  if (rawWarranty !== "" && rawWarranty !== "0" && warrantyMonths === null) return { error: "Choose a warranty length." };
+
   return {
     product: {
       name,
@@ -34,6 +40,7 @@ export function validateProduct(body) {
       supplier: text(body.supplier, 100) || null,
       cost_cents: cost,
       price_cents: price,
+      warranty_months: warrantyMonths,
       notes: text(body.notes, 500) || null,
     },
   };

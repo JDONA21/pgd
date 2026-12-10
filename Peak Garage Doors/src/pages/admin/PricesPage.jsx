@@ -4,17 +4,19 @@ import { getProducts, createProduct, saveProduct, deleteProduct, getQuotes } fro
 import { productCategories } from '../../data/productCategories.js';
 import { formatMoney, centsToInput, toCents } from '../../utils/money.js';
 import { profitFor } from '../../utils/profit.js';
+import { warrantyOptions, warrantyLabel } from '../../data/warranty.js';
 
 // /admin/prices: the price list. Your cost stays here (team only); quotes
 // only get the name and the price you charge.
 
-const blankForm = () => ({ name: '', category: 'doors', supplier: '', cost: '', price: '', notes: '' });
+const blankForm = () => ({ name: '', category: 'doors', supplier: '', cost: '', price: '', warranty_months: '', notes: '' });
 const toForm = (p) => ({
   name: p.name,
   category: p.category,
   supplier: p.supplier || '',
   cost: p.cost_cents == null ? '' : centsToInput(p.cost_cents),
   price: centsToInput(p.price_cents),
+  warranty_months: p.warranty_months ? String(p.warranty_months) : '',
   notes: p.notes || '',
 });
 
@@ -70,8 +72,9 @@ export default function PricesPage() {
   const toggle = (id) => setSelected((ids) => (ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]));
   const pickedItems = selected.map((id) => products.find((p) => p.id === id)).filter(Boolean);
   const pickedTotal = pickedItems.reduce((sum, p) => sum + p.price_cents, 0);
-  // Only the name and selling price travel to the quote, never the cost
-  const addItems = () => pickedItems.map((p) => ({ name: p.name, price_cents: p.price_cents }));
+  // Only the name, selling price and warranty travel to the quote, never the cost
+  const addItems = () =>
+    pickedItems.map((p) => ({ name: p.name, price_cents: p.price_cents, warranty_months: p.warranty_months ?? null }));
 
   const startQuote = () => navigate('/admin/quotes/new', { state: { addItems: addItems() } });
   const showDrafts = () =>
@@ -187,6 +190,12 @@ export default function PricesPage() {
           <span>Price you charge ($)</span>
           <input value={form.price} onChange={set('price')} inputMode="decimal" placeholder="0.00" required />
         </label>
+        <label className="admin-field">
+          <span>Item warranty (added to the customer's warranty)</span>
+          <select value={form.warranty_months} onChange={set('warranty_months')}>
+            {warrantyOptions.map((o) => <option key={o.months} value={o.months ? String(o.months) : ''}>{o.label}</option>)}
+          </select>
+        </label>
         <label className="admin-field admin-span">
           <span>Team notes (optional, never on quotes)</span>
           <input value={form.notes} onChange={set('notes')} maxLength={500} placeholder="e.g. 2-week lead time" />
@@ -289,6 +298,7 @@ export default function PricesPage() {
                       <p className="price-name">{p.name}</p>
                       <p className="admin-small">
                         {p.supplier && `${p.supplier} · `}
+                        {p.warranty_months > 0 && `🛡 ${warrantyLabel(p.warranty_months)} warranty · `}
                         <ProfitLine cost={p.cost_cents} price={p.price_cents} />
                       </p>
                       {p.notes && <p className="admin-small">{p.notes}</p>}

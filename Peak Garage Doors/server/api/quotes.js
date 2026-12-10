@@ -21,6 +21,8 @@ import { getEstimate, setEstimateStatus } from "#db/queries/estimates";
 import { validatePayment } from "#utils/validatePayment";
 import { stripeEnabled } from "#utils/stripe";
 import { askForReviewIfPaidInFull } from "#utils/reviewRequest";
+import { createWarrantyIfPaidInFull } from "#utils/warranties";
+import { getWarrantyByQuote } from "#db/queries/warranties";
 import {
   listPayments,
   addPayment,
@@ -60,9 +62,10 @@ const payUrlFor = (c, token) => `${new URL(c.req.url).origin}/pay/${token}`;
 
 /** A quote plus its payments and what's still owed, for the admin page. */
 async function withPayments(c, quote) {
-  const [payments, paid] = await Promise.all([
+  const [payments, paid, warranty] = await Promise.all([
     listPayments(c.env.DB, quote.id),
     paidTotals(c.env.DB, quote.id),
+    getWarrantyByQuote(c.env.DB, quote.id),
   ]);
   return {
     ...quote,
@@ -72,6 +75,7 @@ async function withPayments(c, quote) {
     balance_cents: quote.total_cents - paid.total,
     pay_url: quote.pay_token ? payUrlFor(c, quote.pay_token) : null,
     online_payments: stripeEnabled(c.env),
+    warranty_id: warranty?.id ?? null,
   };
 }
 
@@ -241,7 +245,9 @@ router.post("/:id/payments", async (c) => {
     saved = await setQuoteStatus(c.env.DB, quote.id, "accepted", admin);
     await updateLinkedEstimate(c, saved, "won");
   }
-  // Paid in full now? Email the customer a review request (once).
+  // Paid in full now? Save the warranty before answering, so it shows right away
+  await createWarrantyIfPaidInFull(c.env, quote.id, admin);
+  // and email the customer a review request (once).
   // Like Express's res.json() followed by more work, waitUntil finishes it after the reply.
   c.executionCtx.waitUntil(askForReviewIfPaidInFull(c.env, quote.id));
   return c.json({ ok: true, quote: await withPayments(c, saved) }, 201);
