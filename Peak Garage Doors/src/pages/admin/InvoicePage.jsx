@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
-import { getQuote, getWarranty } from '../../services/admin.js';
+import { getQuote, getWarranty, emailInvoice } from '../../services/admin.js';
 import { business } from '../../data/business.js';
 import { methodLabel } from '../../data/paymentMethods.js';
 import { stripeMethodLabel } from '../../data/financing.js';
@@ -24,6 +24,9 @@ export default function InvoicePage() {
   const [quote, setQuote] = useState(null);
   const [warranty, setWarranty] = useState(null);
   const [error, setError] = useState('');
+  const [emailTo, setEmailTo] = useState('');
+  const [sending, setSending] = useState(false);
+  const [sent, setSent] = useState('');
 
   useEffect(() => {
     let current = true;
@@ -33,6 +36,7 @@ export default function InvoicePage() {
         if (!current) return;
         setQuote(q);
         setWarranty(w);
+        setEmailTo(q.customer_email || '');
         document.title = `${q.balance_cents <= 0 && q.total_cents > 0 ? 'Receipt' : 'Invoice'} #${q.id} | ${business.name}`;
       })
       .catch((err) => current && setError(err.message));
@@ -50,6 +54,21 @@ export default function InvoicePage() {
     );
   }
 
+  const send = async (e) => {
+    e.preventDefault();
+    setSending(true);
+    setError('');
+    setSent('');
+    try {
+      const { to } = await emailInvoice(quote.id, emailTo.trim());
+      setSent(`Sent to ${to}. You got a copy too.`);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSending(false);
+    }
+  };
+
   const paidInFull = quote.total_cents > 0 && quote.balance_cents <= 0;
   const title = paidInFull ? 'Receipt' : 'Invoice';
   const issued = quote.sent_at || quote.created_at;
@@ -62,7 +81,21 @@ export default function InvoicePage() {
           <h1>{title} #{quote.id}</h1>
           <button type="button" className="btn btn-primary" onClick={() => window.print()}>Print / Save PDF</button>
         </div>
-        <p className="admin-small">To send it, choose <strong>Save as PDF</strong> in the print window, then text or email the file.</p>
+        {/* Email is optional: no email? Print it, or Save as PDF and text the file */}
+        <form className="admin-card invoice-send" onSubmit={send}>
+          <label className="admin-field">
+            <span>Email the {title.toLowerCase()} to the customer</span>
+            <input type="email" value={emailTo} onChange={(e) => setEmailTo(e.target.value)} placeholder="customer@email.com" />
+          </label>
+          <button type="submit" className="btn btn-primary admin-save" disabled={sending || !emailTo.trim()}>
+            {sending ? 'Sending…' : 'Send email'}
+          </button>
+          <p className="admin-small invoice-send-tip">
+            No email? Hand them a printed copy, or choose <strong>Save as PDF</strong> in the print window and text the file.
+          </p>
+        </form>
+        {sent && <p className="admin-notice" role="status">{sent}</p>}
+        {error && <p className="admin-error" role="alert">{error}</p>}
       </div>
 
       <article className="invoice">
