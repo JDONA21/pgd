@@ -19,6 +19,7 @@ import jobsRouter from "#api/jobs";
 import ordersRouter from "#api/orders";
 import productsRouter from "#api/products";
 import warrantiesRouter from "#api/warranties";
+import billingRouter from "#api/billing";
 import { statusIds } from "../../src/data/estimateStatuses.js";
 import {
   listEstimates,
@@ -46,6 +47,7 @@ router.route("/jobs", jobsRouter);
 router.route("/orders", ordersRouter);
 router.route("/products", productsRouter);
 router.route("/warranties", warrantiesRouter);
+router.route("/billing", billingRouter);
 
 router.get("/me", (c) => c.json({ ok: true, email: c.get("adminEmail") }));
 

@@ -499,11 +499,13 @@ function QuoteEditor({ quoteId, estimateId }) {
             <>
               <Link to={`/admin/schedule/new?quote=${saved.id}`} className="admin-button-light">Schedule job</Link>
               <Link to={`/admin/schedule/orders/new?quote=${saved.id}`} className="admin-button-light">Order material</Link>
-              {/* Invoice while money is owed, receipt (with warranty) once paid in full */}
-              <Link to={`/admin/quotes/${saved.id}/invoice`} className="admin-button-light">
-                {saved.total_cents > 0 && saved.balance_cents <= 0 ? 'Receipt' : 'Invoice'}
-              </Link>
             </>
+          )}
+          {/* Any saved quote, any status: invoice while money is owed, receipt (with warranty) once paid in full */}
+          {saved && (
+            <Link to={`/admin/quotes/${saved.id}/invoice`} className="admin-button-light">
+              {saved.total_cents > 0 && saved.balance_cents <= 0 ? 'Receipt' : 'Invoice'}
+            </Link>
           )}
           {saved?.status === 'sent' && (
             <>

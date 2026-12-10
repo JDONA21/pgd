@@ -167,3 +167,8 @@ export async function markQuoteReviewRequested(db, id) {
     .bind(new Date().toISOString(), id)
     .run();
 }
+
+/** Saves a customer email typed when sending an invoice or receipt. */
+export async function setQuoteEmail(db, id, email) {
+  await db.prepare("UPDATE quotes SET customer_email = ? WHERE id = ?").bind(email, id).run();
+}

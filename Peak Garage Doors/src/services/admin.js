@@ -141,3 +141,11 @@ export const createWarranty = (quoteId) =>
 export const updateWarranty = (id, notes) =>
   request(`/warranties/${id}`, { method: 'PATCH', body: JSON.stringify({ notes }) });
 export const deleteWarranty = (id) => request(`/warranties/${id}`, { method: 'DELETE' });
+
+// ---- Invoices and receipts ----
+/** type 'invoices' (money still owed) or 'receipts' (paid in full); q searches name, phone, address, #. */
+export const getBilling = (type, q = '') =>
+  request(`/billing?type=${type}${q ? `&q=${encodeURIComponent(q)}` : ''}`);
+/** Emails the invoice or receipt. `to` is optional when the quote already has an email. */
+export const emailInvoice = (quoteId, to) =>
+  request(`/billing/${quoteId}/email`, { method: 'POST', body: JSON.stringify({ to }) });

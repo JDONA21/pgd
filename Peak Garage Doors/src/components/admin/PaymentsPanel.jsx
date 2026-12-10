@@ -67,12 +67,14 @@ export default function PaymentsPanel({ quote, onChange }) {
       setQr(pay_url);
     });
 
-  const openForm = () => {
+  // full = true: "Paid in full" fills in everything still owed (cash, check, Zelle...)
+  const openForm = (full = false) => {
     setQr(null);
     setForm({
-      amount: centsToInput(depositDue > 0 ? depositDue : Math.max(quote.balance_cents, 0)),
-      method: 'zelle',
-      kind: depositDue > 0 ? 'deposit' : 'balance',
+      full,
+      amount: centsToInput(full || depositDue === 0 ? Math.max(quote.balance_cents, 0) : depositDue),
+      method: full ? 'cash' : 'zelle',
+      kind: full || depositDue === 0 ? 'balance' : 'deposit',
       paid_on: today(),
       note: '',
     });
@@ -82,9 +84,10 @@ export default function PaymentsPanel({ quote, onChange }) {
   const save = (e) => {
     e.preventDefault();
     run(async () => {
-      const { quote: saved } = await addPayment(quote.id, form);
+      const { full, ...payment } = form;
+      const { quote: saved } = await addPayment(quote.id, payment);
       setForm(null);
-      setNotice('Payment recorded.');
+      setNotice(full || saved.balance_cents <= 0 ? 'Paid in full. Warranty saved.' : 'Payment recorded.');
       onChange(saved);
     });
   };
@@ -197,6 +200,9 @@ export default function PaymentsPanel({ quote, onChange }) {
 
       {form && (
         <form className="admin-pay-form" onSubmit={save}>
+          {form.full && (
+            <p className="admin-pay-full">Paid in full: <strong>{formatMoney(quote.balance_cents)}</strong>. Pick how they paid, then save.</p>
+          )}
           <div className="admin-grid">
             <label className="admin-field">
               <span>Amount</span>
@@ -237,8 +243,13 @@ export default function PaymentsPanel({ quote, onChange }) {
               Scan to pay
             </button>
           )}
+          {quote.status !== 'declined' && quote.balance_cents > 0 && (
+            <button type="button" className="btn btn-primary admin-save admin-pay-full-btn" onClick={() => openForm(true)} disabled={busy}>
+              Paid in full ({formatMoney(quote.balance_cents)})
+            </button>
+          )}
           {quote.status !== 'declined' && (
-            <button type="button" className="admin-button-light" onClick={openForm} disabled={busy}>
+            <button type="button" className="admin-button-light" onClick={() => openForm(false)} disabled={busy}>
               Record a payment
             </button>
           )}

@@ -239,9 +239,11 @@ router.post("/:id/payments", async (c) => {
   const admin = c.get("adminEmail");
   await addPayment(c.env.DB, { ...payment, quote_id: quote.id, recorded_by: admin });
 
-  // A deposit means the customer approved the quote
+  // A deposit (or paying the whole thing) means the customer approved the quote
+  const paid = await paidTotals(c.env.DB, quote.id);
+  const paidInFullNow = quote.total_cents > 0 && paid.total >= quote.total_cents;
   let saved = quote;
-  if (payment.kind === "deposit" && (quote.status === "draft" || quote.status === "sent")) {
+  if ((payment.kind === "deposit" || paidInFullNow) && (quote.status === "draft" || quote.status === "sent")) {
     saved = await setQuoteStatus(c.env.DB, quote.id, "accepted", admin);
     await updateLinkedEstimate(c, saved, "won");
   }
