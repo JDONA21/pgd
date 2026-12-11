@@ -23,7 +23,7 @@ export default function ReviewQrPage() {
         </div>
         {!business.reviewUrl && (
           <p className="admin-error" role="alert">
-            The Google review link isn&rsquo;t set yet. Add it as reviewUrl in src/data/business.js, then this sign works.
+            The review link isn&rsquo;t set yet. Add it as reviewUrl in src/data/business.js, then this sign works.
           </p>
         )}
       </div>

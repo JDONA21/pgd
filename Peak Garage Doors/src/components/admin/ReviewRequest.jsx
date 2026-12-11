@@ -28,7 +28,7 @@ export default function ReviewRequest({ job }) {
     return (
       <section className="admin-card">
         <h2 className="admin-section-title">Ask for a review</h2>
-        <p className="admin-small">Add the Google review link (reviewUrl in src/data/business.js) to turn this on.</p>
+        <p className="admin-small">Add the review link (reviewUrl in src/data/business.js) to turn this on.</p>
       </section>
     );
   }

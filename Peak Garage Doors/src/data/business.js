@@ -18,7 +18,8 @@ export const business = {
   responseTime: "in a timely manner",
   // Google review link: Google Business Profile -> "Ask for reviews" -> copy the link (starts with https://g.page/r/).
   // Leave '' and every "Leave a review" button stays hidden.
-  reviewUrl: "",
+  reviewUrl: "https://www.bbb.org/us/co/colorado-springs/profile/garage-doors/peak-garage-doors-0785-1000034137/leave-a-review",
+  reviewSite: "BBB", // change to "Google" when reviewUrl is switched to the g.page link
 };
 
 // Ready-made call and text links for the main business number
