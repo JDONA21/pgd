@@ -149,3 +149,12 @@ export const getBilling = (type, q = '') =>
 /** Emails the invoice or receipt. `to` is optional when the quote already has an email. */
 export const emailInvoice = (quoteId, to) =>
   request(`/billing/${quoteId}/email`, { method: 'POST', body: JSON.stringify({ to }) });
+
+// Reviews customers left on /review: approve them to show on the home page, or hide them
+export const getAdminReviews = (status) =>
+  request(`/reviews${status ? `?status=${encodeURIComponent(status)}` : ''}`);
+
+export const setReviewStatus = (id, status) =>
+  request(`/reviews/${id}`, { method: 'PATCH', body: JSON.stringify({ status }) });
+
+export const deleteReview = (id) => request(`/reviews/${id}`, { method: 'DELETE' });

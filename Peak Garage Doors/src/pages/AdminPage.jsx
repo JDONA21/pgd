@@ -77,6 +77,7 @@ export default function AdminPage() {
             <NavLink to="/admin/warranties">Warranties</NavLink>
             <NavLink to="/admin/schedule">Schedule</NavLink>
             <NavLink to="/admin/prices">Prices</NavLink>
+            <NavLink to="/admin/reviews">Reviews</NavLink>
           </nav>
         )}
       </header>

@@ -11,6 +11,7 @@
 //   /api/admin/jobs/...                  the job schedule (see server/api/jobs.js)
 //   /api/admin/orders/...                material orders (see server/api/orders.js)
 //   /api/admin/products/...              the price list (see server/api/products.js)
+//   /api/admin/reviews/...               approve or hide customer reviews (see server/api/adminReviews.js)
 import { Hono } from "hono";
 import requireAdmin from "#middleware/requireAdmin";
 import { photoKey, deletePhotos } from "#utils/photoStore";
@@ -20,6 +21,7 @@ import ordersRouter from "#api/orders";
 import productsRouter from "#api/products";
 import warrantiesRouter from "#api/warranties";
 import billingRouter from "#api/billing";
+import adminReviewsRouter from "#api/adminReviews";
 import { statusIds } from "../../src/data/estimateStatuses.js";
 import {
   listEstimates,
@@ -48,6 +50,7 @@ router.route("/orders", ordersRouter);
 router.route("/products", productsRouter);
 router.route("/warranties", warrantiesRouter);
 router.route("/billing", billingRouter);
+router.route("/reviews", adminReviewsRouter);
 
 router.get("/me", (c) => c.json({ ok: true, email: c.get("adminEmail") }));
 

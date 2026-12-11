@@ -60,3 +60,32 @@ export async function sendEstimateAlert(env, estimate, photos, adminUrl) {
     return false;
   }
 }
+
+/**
+ * Sends "New review" to the team's phones so someone approves it.
+ * Same rules as sendEstimateAlert: returns true/false and never throws.
+ */
+export async function sendReviewAlert(env, review, adminUrl) {
+  if (!env.PUSHOVER_TOKEN || !env.PUSHOVER_USER) return false;
+
+  const form = new URLSearchParams({
+    token: env.PUSHOVER_TOKEN,
+    user: env.PUSHOVER_USER,
+    title: `New ${review.stars}-star review: ${review.name}`.slice(0, 250),
+    message: `${"★".repeat(review.stars)}${"☆".repeat(5 - review.stars)}\n${review.text}\n\nApprove it to show it on the website.`.slice(0, MAX_MESSAGE),
+    url: adminUrl,
+    url_title: "Review it in admin",
+  });
+
+  try {
+    const res = await fetch(API_URL, { method: "POST", body: form });
+    if (!res.ok) {
+      console.error("Pushover alert failed:", res.status, await res.text());
+      return false;
+    }
+    return true;
+  } catch (err) {
+    console.error("Pushover alert failed:", err);
+    return false;
+  }
+}

@@ -16,8 +16,10 @@ export const business = {
   hours: "Mon–Fri, 8am–5pm",
   emergencyNote: "24/7 emergency service. Call or text anytime.",
   responseTime: "in a timely manner",
-  // Google review link: Google Business Profile -> "Ask for reviews" -> copy the link (starts with https://g.page/r/).
-  // Leave '' and every "Leave a review" button stays hidden.
+  // Outside review site, offered after someone leaves a review on our own form (/review):
+  // "Mind posting it on BBB too?". BBB for now. Once the Google Business Profile is verified:
+  // Google Business Profile -> "Ask for reviews" -> copy the link (starts with https://g.page/r/),
+  // paste it here and change reviewSite to "Google". Leave '' to skip that step.
   reviewUrl: "https://www.bbb.org/us/co/colorado-springs/profile/garage-doors/peak-garage-doors-0785-1000034137/leave-a-review",
   reviewSite: "BBB", // change to "Google" when reviewUrl is switched to the g.page link
 };
@@ -26,6 +28,5 @@ export const business = {
 export const phoneHref = toTel(business.phone);
 export const smsHref = toSms(business.phone);
 
-// Short address that sends people to the Google review page.
-// Print this one on QR codes: if the Google link ever changes, the QR still works.
+// Our review form. Print this one on QR codes.
 export const reviewPath = "/review";

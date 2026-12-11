@@ -15,7 +15,6 @@ import { listJobs, getJob, createJob, updateJob, setJobStatus, deleteJob, markRe
 import { getQuote, markQuoteReviewRequested } from "#db/queries/quotes";
 import { sendReviewEmail } from "#utils/reviewEmail";
 import { askForReviewIfPaidInFull } from "#utils/reviewRequest";
-import { business } from "../../src/data/business.js";
 
 const router = new Hono();
 export default router;
@@ -103,9 +102,6 @@ router.get("/:id/review-info", async (c) => {
 router.post("/:id/review", async (c) => {
   const job = await findJob(c);
   if (!job) return notFound(c);
-  if (!business.reviewUrl) {
-    return c.json({ ok: false, error: "Add the Google review link (reviewUrl in business.js) first." }, 400);
-  }
   const body = await c.req.json().catch(() => null);
   const via = body?.via;
   if (via !== "email" && via !== "text") return c.json({ ok: false, error: "Pick email or text." }, 400);

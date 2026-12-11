@@ -8,3 +8,20 @@
 .review-card figcaption span { font-weight: 400; color: #6B7280; }
 .reviews-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; }
 .reviews-cta p { margin: 0; max-width: 520px; line-height: 1.6; }
+.review-card figcaption .review-town { display: block; margin-top: 2px; }
+
+/* /review page and form */
+.review-page { max-width: 720px; }
+.review-page .form-box { margin-top: 24px; }
+.review-optional { font-weight: 400; }
+.review-hint { display: block; font-size: 13px; font-weight: 400; margin-top: 4px; }
+.star-picker { border: 0; margin: 0; padding: 0; min-width: 0; }
+.star-picker legend { font-weight: 600; margin-bottom: 6px; padding: 0; }
+.star-picker-row { display: flex; gap: 4px; }
+.form-grid .star-picker-row label { display: block; position: relative; cursor: pointer; font-size: 40px; line-height: 1; color: #D1D5DB; }
+.form-grid .star-picker-row label.on { color: #F59E0B; }
+.star-picker-row input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.star-picker-row input:focus-visible + span { outline: 2px solid var(--navy); outline-offset: 2px; border-radius: 4px; }
+.review-also { margin-top: 20px; padding-top: 20px; border-top: 1px solid #E2E6EC; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.review-also p { margin: 0; }
+.star-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }

@@ -1,11 +1,13 @@
 import { useEffect } from 'react';
-import { Link } from 'react-router';
 import { business } from '../data/business.js';
+import ReviewForm from '../components/sections/Reviews/ReviewForm.jsx';
+import '../components/sections/Estimate/Estimate.css';
+import '../components/sections/Reviews/Reviews.css';
 
-// /review: forwards to the Google review page.
-// Printed QR codes, the footer link and review texts/emails all point here, so if the
-// Google link ever changes you update business.reviewUrl once and everything still works.
-// (Express version: app.get('/review', (req, res) => res.redirect(302, REVIEW_URL)))
+// /review: the form customers use to leave a review on our own site.
+// Printed QR codes, the footer link and review texts/emails all point here.
+// Reviews show on the home page once an admin approves them (/admin/reviews).
+// After sending, customers can also post the same words on business.reviewUrl (BBB now, Google later).
 export default function ReviewPage() {
   useEffect(() => {
     // Keep this short address out of search results
@@ -13,29 +15,25 @@ export default function ReviewPage() {
     tag.name = 'robots';
     tag.content = 'noindex';
     document.head.appendChild(tag);
+    const homeTitle = document.title;
     document.title = `Leave a review | ${business.name}`;
-
-    // replace() so the Back button doesn't bounce them here again
-    if (business.reviewUrl) window.location.replace(business.reviewUrl);
-    return () => tag.remove();
+    return () => {
+      tag.remove();
+      document.title = homeTitle;
+    };
   }, []);
 
   return (
     <section className="section">
-      <div className="container">
+      <div className="container review-page">
         <p className="eyebrow">REVIEWS</p>
-        {business.reviewUrl ? (
-          <>
-            <h1 className="section-title">Taking you to {business.reviewSite}…</h1>
-            <a href={business.reviewUrl} className="btn btn-primary">Open the review page</a>
-          </>
-        ) : (
-          <>
-            <h1 className="section-title">Reviews are coming soon</h1>
-            <p>Thanks for thinking of us! Our review page isn&rsquo;t ready yet.</p>
-            <Link to="/" className="btn btn-primary">Back to Home</Link>
-          </>
-        )}
+        <h1 className="section-title">How did we do?</h1>
+        <p className="body-lg">
+          Thanks for choosing {business.name}! A few words about your job helps other families find us.
+        </p>
+        <div className="form-box">
+          <ReviewForm />
+        </div>
       </div>
     </section>
   );
