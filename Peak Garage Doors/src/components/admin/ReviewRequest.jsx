@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
-import { business } from '../../data/business.js';
 import { getReviewInfo, requestReview } from '../../services/admin.js';
 import { toSmsWithBody } from '../../utils/phone.js';
 import { reviewMessage } from '../../utils/reviewMessage.js';
@@ -23,15 +22,6 @@ export default function ReviewRequest({ job }) {
       current = false;
     };
   }, [job.id]);
-
-  if (!business.reviewUrl) {
-    return (
-      <section className="admin-card">
-        <h2 className="admin-section-title">Ask for a review</h2>
-        <p className="admin-small">Add the review link (reviewUrl in src/data/business.js) to turn this on.</p>
-      </section>
-    );
-  }
 
   const ask = async (via) => {
     setBusy(true);

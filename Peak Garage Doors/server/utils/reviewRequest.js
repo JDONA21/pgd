@@ -4,7 +4,6 @@
 // work (for example with financing) waits until the job is finished.
 // Each customer is asked once: quotes.review_requested_at remembers it (the job page's
 // "Ask for a review" button sets it too).
-import { business } from "../../src/data/business.js";
 import { getQuote, markQuoteReviewRequested } from "#db/queries/quotes";
 import { paidTotals } from "#db/queries/payments";
 import { sendReviewEmail } from "#utils/reviewEmail";
@@ -12,7 +11,6 @@ import { sendReviewEmail } from "#utils/reviewEmail";
 /** Returns true if the email went out. Never throws: a payment must save even if email fails. */
 export async function askForReviewIfPaidInFull(env, quoteId) {
   try {
-    if (!business.reviewUrl) return false; // no Google link yet
     const quote = await getQuote(env.DB, quoteId);
     if (!quote || quote.review_requested_at || !quote.customer_email) return false;
     if (quote.total_cents <= 0) return false;

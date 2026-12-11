@@ -28,9 +28,7 @@ export default function Footer() {
         ) : (
           <Link to="/card" className="footer-card-btn">Save our contact card</Link>
         )}
-        {business.reviewUrl && (
-          <a href={reviewPath} className="footer-card-btn" target="_blank" rel="noopener">Leave us a review</a>
-        )}
+        <Link to={reviewPath} className="footer-card-btn">Leave us a review</Link>
         <span>© {new Date().getFullYear()} {business.name}. {business.tagline}.</span>
       </div>
     </footer>

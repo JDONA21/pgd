@@ -1,5 +1,5 @@
-// Emails a customer a short "how did we do?" note with a link to leave a Google review.
-// The link goes to /review on our site, which forwards to Google (see ReviewPage.jsx).
+// Emails a customer a short "how did we do?" note with a link to leave a review.
+// The link goes to /review on our site: the review form (see ReviewPage.jsx).
 import { business } from "../../src/data/business.js";
 import { firstName, reviewLink } from "../../src/utils/reviewMessage.js";
 
@@ -23,7 +23,7 @@ export async function sendReviewEmail(env, { to, customerName }) {
   const text = [
     `Hi ${name},`,
     "",
-    `Thanks for choosing ${business.name}! If you have a minute, a quick Google review would mean a lot to our family business and helps other families find us.`,
+    `Thanks for choosing ${business.name}! If you have a minute, a quick review would mean a lot to our family business and helps other families find us.`,
     "",
     `Leave a review: ${link}`,
     "",
@@ -33,7 +33,7 @@ export async function sendReviewEmail(env, { to, customerName }) {
   ].join("\n");
   const html = `<div style="font-family:Arial,sans-serif;font-size:15px;color:#0F1B2D;max-width:560px;line-height:1.5">
   <p>Hi ${esc(name)},</p>
-  <p>Thanks for choosing ${esc(business.name)}! If you have a minute, a quick Google review would mean a lot to our family business and helps other families find us.</p>
+  <p>Thanks for choosing ${esc(business.name)}! If you have a minute, a quick review would mean a lot to our family business and helps other families find us.</p>
   <p style="margin:24px 0"><a href="${esc(link)}" style="display:inline-block;background:#C2410C;color:#fff;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:6px">⭐ Leave a review</a></p>
   <p>If anything isn't right with your door, just reply or call ${esc(business.phone)} and we'll make it right.</p>
   <p>${esc(business.name)}</p>

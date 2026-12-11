@@ -23,6 +23,7 @@ const SchedulePage = lazy(() => import('./pages/admin/SchedulePage.jsx'));
 const JobPage = lazy(() => import('./pages/admin/JobPage.jsx'));
 const OrderPage = lazy(() => import('./pages/admin/OrderPage.jsx'));
 const PricesPage = lazy(() => import('./pages/admin/PricesPage.jsx'));
+const ReviewsPage = lazy(() => import('./pages/admin/ReviewsPage.jsx'));
 
 // Shown for a moment while a page above downloads
 const cardLoading = <div style={{ background: 'var(--navy)', minHeight: '100vh' }} />;
@@ -84,6 +85,7 @@ export default function App() {
         <Route path="warranties" element={<Suspense fallback={null}><WarrantiesPage /></Suspense>} />
         <Route path="warranties/:id" element={<Suspense fallback={null}><WarrantyPage /></Suspense>} />
         <Route path="prices" element={<Suspense fallback={null}><PricesPage /></Suspense>} />
+        <Route path="reviews" element={<Suspense fallback={null}><ReviewsPage /></Suspense>} />
       </Route>
     </Routes>
   );

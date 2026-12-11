@@ -8,6 +8,7 @@ import vcardRouter from "#api/vcard";
 import adminRouter from "#api/admin";
 import payRouter from "#api/pay";
 import stripeWebhookRouter from "#api/stripeWebhook";
+import reviewsRouter from "#api/reviews";
 
 // basePath("/api") means every route below starts with /api
 const app = new Hono().basePath("/api");
@@ -20,6 +21,7 @@ app.route("/vcard", vcardRouter);
 app.route("/admin", adminRouter);
 app.route("/pay", payRouter); // customers paying a deposit (no sign-in)
 app.route("/stripe", stripeWebhookRouter); // payment notices from Stripe
+app.route("/reviews", reviewsRouter); // customers leaving reviews (no sign-in)
 
 // Unknown /api route. Express: app.use((req, res) => res.status(404)...)
 app.notFound((c) => c.text("Not found.", 404));
