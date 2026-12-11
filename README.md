@@ -1,6 +1,6 @@
 # Peak Garage Doors
 
-Website for **Peak Garage Doors**, a family-owned garage door company serving Colorado Springs and the Pikes Peak region since 2016.
+Website for **Peak Garage Doors**, a family-owned garage door company serving Colorado Springs and the Pikes Peak region since 2015.
 
 > Quality service you can rely on.
 

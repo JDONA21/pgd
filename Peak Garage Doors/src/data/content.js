@@ -12,7 +12,7 @@ export const heroChecks = [
 
 // "Why Peak" section
 export const familyStory =
-  'Peak Garage Doors is a family business that has served homes, businesses and truck owners across the Pikes Peak region since 2016. Owner Jesus Cardona brings more than 25 years of garage door experience and still handles installs and repairs himself. He works alongside sales technicians Joseph Cardona and Jesus Cardona Jr., who each have 15+ years in the trade, and technician Ryan Garcia-Cardona.';
+  'Peak Garage Doors is a family business that has served homes, businesses and truck owners across the Pikes Peak region since 2015. Owner Jesus Cardona brings more than 25 years of garage door experience and still handles installs and repairs himself. He works alongside sales technicians Joseph Cardona and Jesus Cardona Jr., who each have 15+ years in the trade, and technician Ryan Garcia-Cardona.';
 
 export const reasons = [
   { title: '25+ years of experience', body: 'Owner Jesus Cardona has over 25 years in the trade and still does the work himself, so you deal with the person whose name is on the job.' },
