@@ -26,7 +26,7 @@ export default function ReviewPage() {
         <p className="eyebrow">REVIEWS</p>
         {business.reviewUrl ? (
           <>
-            <h1 className="section-title">Taking you to Google…</h1>
+            <h1 className="section-title">Taking you to {business.reviewSite}…</h1>
             <a href={business.reviewUrl} className="btn btn-primary">Open the review page</a>
           </>
         ) : (

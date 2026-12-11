@@ -35,7 +35,7 @@ export default function Reviews() {
 
         {business.reviewUrl && (
           <div className="reviews-cta">
-            <p>Had us out for a job? A quick Google review helps other Colorado Springs families find us.</p>
+            <p>Had us out for a job? A quick {business.reviewSite} review helps other Colorado Springs families find us.</p>
             {/* Goes through /review, which forwards to Google (same link the printed QR uses) */}
             <a href={reviewPath} className="btn btn-primary" target="_blank" rel="noopener">
               Leave a review

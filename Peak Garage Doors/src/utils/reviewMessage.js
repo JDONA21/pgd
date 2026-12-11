@@ -10,6 +10,6 @@ export const reviewLink = `${business.siteUrl}${reviewPath}`;
 export function reviewMessage(customerName) {
   return (
     `Hi ${firstName(customerName)}, thanks for choosing ${business.name}! ` +
-    `If you have a minute, a quick Google review would mean a lot to our family business: ${reviewLink}`
+    `If you have a minute, a quick ${business.reviewSite} review would mean a lot to our family business: ${reviewLink}`
   );
 }
