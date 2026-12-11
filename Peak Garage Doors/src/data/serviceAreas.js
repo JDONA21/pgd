@@ -2,6 +2,7 @@
 export const serviceAreas = [
   'Colorado Springs',
   'Monument',
+  'Castle Rock',
   'Fountain',
   'Falcon',
   'Peyton',
