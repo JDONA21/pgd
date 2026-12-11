@@ -12,7 +12,7 @@ export const business = {
   tagline: "Quality service you can rely on",
   address: "", // street address (optional). Leave '' to show only city + zip.
   city: "Colorado Springs, CO 80916",
-  founded: 2016,
+  founded: 2015,
   hours: "Mon–Fri, 8am–5pm",
   emergencyNote: "24/7 emergency service. Call or text anytime.",
   responseTime: "in a timely manner",
