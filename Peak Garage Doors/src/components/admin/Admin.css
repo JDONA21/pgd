@@ -332,3 +332,5 @@
 .admin-card.review-hidden { border-left-color: #9CA3AF; opacity: .75; }
 .review-admin-stars { color: #F59E0B; font-size: 18px; letter-spacing: 1px; white-space: nowrap; }
 .review-admin-stars span { color: #D1D5DB; }
+/* Text quote: the message, before opening Messages */
+.admin-text-body { white-space: pre-wrap; font-family: inherit; font-size: 15px; background: #F4F5F7; border-radius: 8px; padding: 12px; margin: 10px 0; overflow-wrap: anywhere; }

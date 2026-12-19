@@ -8,6 +8,7 @@
 //   POST   /api/admin/quotes/preview     the email the customer would get (saves nothing)
 //   PUT    /api/admin/quotes/:id         save changes (customer, lines, tax...)
 //   POST   /api/admin/quotes/:id/send    email it to the customer
+//   POST   /api/admin/quotes/:id/text    the text message to send from your phone
 //   PATCH  /api/admin/quotes/:id/status  mark accepted or declined
 //   DELETE /api/admin/quotes/:id         delete a draft or a declined quote
 //   POST   /api/admin/quotes/:id/pay-link            the customer's online pay link (for the QR)
@@ -17,6 +18,7 @@ import { Hono } from "hono";
 import { quoteStatusIds } from "../../src/data/quoteStatuses.js";
 import { validateQuote } from "#utils/validateQuote";
 import { sendQuoteEmail, renderQuoteEmail } from "#utils/quoteEmail";
+import { renderQuoteText } from "#utils/quoteText";
 import { getEstimate, setEstimateStatus } from "#db/queries/estimates";
 import { validatePayment } from "#utils/validatePayment";
 import { stripeEnabled } from "#utils/stripe";
@@ -171,6 +173,34 @@ router.post("/:id/send", async (c) => {
   // A new or contacted request becomes "quoted"
   await updateLinkedEstimate(c, sent, "quoted", ["new", "contacted"]);
   return c.json({ ok: true, quote: await withPayments(c, sent) });
+});
+
+// Texting a quote: the server doesn't send the text. It makes the customer's quote
+// link, marks the quote sent, and answers with the message; the admin page then
+// opens Messages on the team member's phone with it typed, ready to send.
+// The link works even without online payments: the customer can still review and approve.
+router.post("/:id/text", async (c) => {
+  const quote = await findQuote(c);
+  if (!quote) return notFound(c);
+  if (quote.status === "declined") {
+    return c.json({ ok: false, error: "This quote is declined. Reopen it to text it." }, 400);
+  }
+  const digits = String(quote.customer_phone || "").replace(/\D/g, "").replace(/^1(?=\d{10}$)/, "");
+  if (digits.length !== 10) {
+    return c.json({ ok: false, error: "Add the customer's 10-digit phone number and save, then text." }, 400);
+  }
+  if (!(quote.total_cents > 0)) {
+    return c.json({ ok: false, error: "Add prices to the quote before texting it." }, 400);
+  }
+
+  const quoteUrl = payUrlFor(c, await ensurePayToken(c.env.DB, quote.id));
+  const sent = await markQuoteSent(c.env.DB, quote.id, c.get("adminEmail"));
+  await updateLinkedEstimate(c, sent, "quoted", ["new", "contacted"]);
+  return c.json({
+    ok: true,
+    quote: await withPayments(c, sent),
+    text: { phone: digits, body: renderQuoteText(sent, quoteUrl) },
+  });
 });
 
 router.patch("/:id/status", async (c) => {

@@ -13,8 +13,12 @@ async function request(path, options = {}) {
   return data;
 }
 
-/** What's due on the quote this link belongs to. */
+/** The quote this link belongs to (lines, totals) and what's due. */
 export const getPayInfo = (token) => request(`/${encodeURIComponent(token)}`);
+
+/** The customer approves the quote. Answers { quote } with the new state. */
+export const approveQuote = (token) =>
+  request(`/${encodeURIComponent(token)}/approve`, { method: 'POST' });
 
 /**
  * Starts Stripe's checkout and returns { url } to send the customer to.

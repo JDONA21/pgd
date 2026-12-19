@@ -7,13 +7,14 @@ import {
   createQuote,
   saveQuote,
   sendQuote,
+  textQuote,
   previewQuote,
   setQuoteStatus,
   deleteQuote,
 } from '../../services/admin.js';
 import { toCents, formatMoney, centsToInput, quoteTotals, depositFor } from '../../utils/money.js';
 import { formatTime, dateFromToday } from '../../utils/dates.js';
-import { formatPhone } from '../../utils/phone.js';
+import { formatPhone, toSmsWithBody } from '../../utils/phone.js';
 import MilitaryDiscountForm from '../../components/admin/MilitaryDiscountForm.jsx';
 import QuoteReview from '../../components/admin/QuoteReview.jsx';
 import PaymentsPanel from '../../components/admin/PaymentsPanel.jsx';
@@ -101,6 +102,7 @@ function QuoteEditor({ quoteId, estimateId }) {
   const [busy, setBusy] = useState(''); // which button is working: 'save', 'send'...
   const [confirm, setConfirm] = useState(''); // 'delete' while asking "are you sure?"
   const [review, setReview] = useState(null); // the email to check before sending: { to, subject, html }
+  const [text, setText] = useState(null); // the text message, ready to open in Messages: { phone, body }
   const [showMilitary, setShowMilitary] = useState(false);
   const [error, setError] = useState(location.state?.error || '');
   const [notice, setNotice] = useState(
@@ -250,6 +252,24 @@ function QuoteEditor({ quoteId, estimateId }) {
     setNotice(`Sent to ${quote.customer_email}.`);
   });
 
+  // Saves any changes, makes the customer's quote link, and shows the text message
+  // with an "Open in Messages" button (it sends from your own phone and number).
+  const prepareText = run('text', async () => {
+    if (changed) apply((await saveQuote(saved.id, toBody(form))).quote);
+    const { quote, text: message } = await textQuote(saved.id);
+    apply(quote);
+    setText(message);
+  });
+
+  const copyText = async () => {
+    try {
+      await navigator.clipboard.writeText(text.body);
+      setNotice('Text copied. Paste it into a message to the customer.');
+    } catch {
+      setError("Couldn't copy. Select the text and copy it instead.");
+    }
+  };
+
   // Builds the email from the form as it is now, without saving or sending
   const openReview = run('preview', async () => {
     setReview(await previewQuote({ ...toBody(form), id: saved?.id }));
@@ -315,7 +335,7 @@ function QuoteEditor({ quoteId, estimateId }) {
               <input type="tel" value={form.customer_phone} onChange={set('customer_phone')} maxLength={30} autoComplete="off" />
             </label>
             <label className="admin-field">
-              <span>Email (needed to send)</span>
+              <span>Email (needed to email it)</span>
               <input type="email" value={form.customer_email} onChange={set('customer_email')} maxLength={254} autoComplete="off" />
             </label>
             <label className="admin-field admin-span">
@@ -461,6 +481,21 @@ function QuoteEditor({ quoteId, estimateId }) {
         />
       )}
 
+      {text && !review && (
+        <div className="admin-confirm admin-text-quote">
+          <p>
+            <strong>Text to {formatPhone(text.phone)}</strong> · Opens Messages on your phone with this typed. Check it,
+            then tap send.
+          </p>
+          <pre className="admin-text-body">{text.body}</pre>
+          <div className="admin-actions">
+            <a className="btn btn-primary admin-save" href={toSmsWithBody(text.phone, text.body)}>Open in Messages</a>
+            <button type="button" className="admin-button-light" onClick={copyText}>Copy text</button>
+            <button type="button" className="admin-button-light" onClick={() => setText(null)}>Done</button>
+          </div>
+        </div>
+      )}
+
       {/* "Are you sure?" step before deleting */}
       {confirm === 'delete' && (
         <div className="admin-confirm">
@@ -487,6 +522,15 @@ function QuoteEditor({ quoteId, estimateId }) {
                 title={form.customer_email ? '' : "Add the customer's email to send"}
               >
                 {busy === 'preview' ? 'Loading…' : saved?.sent_at ? 'Review & send again' : 'Review & send'}
+              </button>
+              <button
+                type="button"
+                className="admin-button-light"
+                onClick={prepareText}
+                disabled={!saved || !form.customer_phone || Boolean(busy)}
+                title={!saved ? 'Save the quote first' : form.customer_phone ? '' : "Add the customer's phone to text"}
+              >
+                {busy === 'text' ? 'Getting text ready…' : 'Text quote'}
               </button>
             </>
           )}

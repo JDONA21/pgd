@@ -1,15 +1,19 @@
-// Public pay API: /api/pay/...  For customers paying a quote online: the deposit,
-// or the whole thing (pay in full, or the balance after a deposit).
+// Public pay API: /api/pay/...  The customer's quote page: they review the quote,
+// approve it, and pay online: the deposit, or the whole thing (pay in full, or the
+// balance after a deposit, which can be financed).
 // No sign-in: the long random code in the link (quotes.pay_token) is the key.
 // It only shows what the customer's own quote email already says.
 //
 //   GET  /api/pay/confirm?session_id=…  after Stripe: was it paid? (saves the payment)
-//   GET  /api/pay/:token                what's due on that quote
+//   GET  /api/pay/:token                the quote (lines, totals) and what's due
+//   POST /api/pay/:token/approve        the customer approves the quote (no payment)
 //   POST /api/pay/:token/checkout       { option: 'deposit' | 'full' } start a Stripe
 //                                       checkout, answers { url }
 import { Hono } from "hono";
 import { getQuoteByPayToken, paidTotals } from "#db/queries/payments";
-import { getQuote } from "#db/queries/quotes";
+import { getQuote, setQuoteStatus } from "#db/queries/quotes";
+import { getEstimate, setEstimateStatus } from "#db/queries/estimates";
+import { sendQuoteApprovedAlert } from "#utils/pushAlert";
 import { createQuoteCheckout, getCheckoutSession, stripeEnabled } from "#utils/stripe";
 import { recordStripePayment } from "#utils/stripePayments";
 import { today } from "../../src/utils/dates.js";
@@ -52,21 +56,32 @@ async function payState(db, quote) {
   };
 }
 
-// Only what the customer needs: no phone, email or line prices
+// Only what the customer needs: no phone or email. The lines and notes are the
+// same ones the customer's quote email (or text) already shows them.
 const publicQuote = (quote, pay) => ({
   id: quote.id,
   first_name: String(quote.customer_name || "").split(" ")[0],
   address: quote.customer_address,
+  job_description: quote.job_description || null,
+  items: (quote.items || []).map((i) => ({ description: i.description, price_cents: i.price_cents })),
+  subtotal_cents: quote.subtotal_cents,
+  tax_percent: quote.tax_percent,
+  tax_cents: quote.tax_cents,
   total_cents: quote.total_cents,
   deposit_cents: quote.deposit_cents,
   deposit_percent: quote.deposit_percent,
+  valid_until: quote.valid_until,
+  notes: quote.notes || null,
+  approved: quote.status === "accepted",
   ...pay,
 });
 
 async function findByToken(c) {
   const token = c.req.param("token");
   if (!TOKEN.test(token)) return null;
-  return getQuoteByPayToken(c.env.DB, token);
+  const found = await getQuoteByPayToken(c.env.DB, token);
+  // getQuote adds the lines, which the quote page shows
+  return found ? getQuote(c.env.DB, found.id) : null;
 }
 const notFound = (c) =>
   c.json({ ok: false, error: "This payment link isn't valid. Please call us." }, 404);
@@ -105,6 +120,34 @@ router.get("/:token", async (c) => {
     online: stripeEnabled(c.env),
     quote: publicQuote(quote, await payState(c.env.DB, quote)),
   });
+});
+
+// The customer approves the quote on their quote page. Paying isn't required to
+// approve (some pay the deposit by check or Zelle), so the team gets a phone alert
+// and collects the deposit if it wasn't paid online.
+router.post("/:token/approve", async (c) => {
+  const quote = await findByToken(c);
+  if (!quote) return notFound(c);
+
+  const pay = await payState(c.env.DB, quote);
+  if (pay.state === "expired") {
+    return c.json({ ok: false, error: "This quote has expired. Please call us for an updated quote." }, 400);
+  }
+  if (pay.state === "closed") return c.json({ ok: false, error: "This quote is closed. Please call us." }, 400);
+
+  let saved = quote;
+  if (quote.status === "draft" || quote.status === "sent") {
+    saved = await setQuoteStatus(c.env.DB, quote.id, "accepted", "customer");
+    if (quote.estimate_id) {
+      const estimate = await getEstimate(c.env.DB, quote.estimate_id).catch(() => null);
+      if (estimate && estimate.status !== "won") {
+        await setEstimateStatus(c.env.DB, estimate.id, "won", "customer").catch(() => {});
+      }
+    }
+    // Like Express's res.json() then more work: the alert finishes after the reply
+    c.executionCtx.waitUntil(sendQuoteApprovedAlert(c.env, saved, `${originOf(c)}/admin/quotes/${saved.id}`));
+  }
+  return c.json({ ok: true, quote: publicQuote(saved, await payState(c.env.DB, saved)) });
 });
 
 router.post("/:token/checkout", async (c) => {
