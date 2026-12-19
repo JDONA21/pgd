@@ -56,6 +56,9 @@ export const previewQuote = (quote) =>
 
 export const sendQuote = (id) => request(`/quotes/${id}/send`, { method: 'POST' });
 
+/** Marks the quote sent and answers { quote, text: { phone, body } } to text from your phone. */
+export const textQuote = (id) => request(`/quotes/${id}/text`, { method: 'POST' });
+
 export const setQuoteStatus = (id, status) =>
   request(`/quotes/${id}/status`, { method: 'PATCH', body: JSON.stringify({ status }) });
 

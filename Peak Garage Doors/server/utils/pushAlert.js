@@ -89,3 +89,42 @@ export async function sendReviewAlert(env, review, adminUrl) {
     return false;
   }
 }
+
+/**
+ * Sends "Quote approved" to the team's phones when a customer approves a quote
+ * on their quote page (from the text or email link). The deposit may still be owed.
+ * Same rules as sendEstimateAlert: returns true/false and never throws.
+ */
+export async function sendQuoteApprovedAlert(env, quote, adminUrl) {
+  if (!env.PUSHOVER_TOKEN || !env.PUSHOVER_USER) return false;
+
+  const total = `$${(quote.total_cents / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const form = new URLSearchParams({
+    token: env.PUSHOVER_TOKEN,
+    user: env.PUSHOVER_USER,
+    title: `Quote #${quote.id} approved: ${quote.customer_name}`.slice(0, 250),
+    message: [
+      `Total ${total}`,
+      quote.customer_address,
+      quote.customer_phone && `Phone: ${quote.customer_phone}`,
+      "\nApproved online. Check whether the deposit was paid before scheduling.",
+    ]
+      .filter(Boolean)
+      .join("\n")
+      .slice(0, MAX_MESSAGE),
+    url: adminUrl,
+    url_title: "Open the quote",
+  });
+
+  try {
+    const res = await fetch(API_URL, { method: "POST", body: form });
+    if (!res.ok) {
+      console.error("Pushover alert failed:", res.status, await res.text());
+      return false;
+    }
+    return true;
+  } catch (err) {
+    console.error("Pushover alert failed:", err);
+    return false;
+  }
+}

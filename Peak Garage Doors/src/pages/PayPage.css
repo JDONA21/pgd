@@ -26,3 +26,14 @@
 .btn-outline-dark { border: 2px solid var(--navy); color: var(--navy); background: #fff; }
 .btn-outline-dark:hover { background: var(--navy); color: #fff; }
 .pay-financing { color: var(--navy); font-weight: 600; }
+/* The quote itself: job, lines, totals, notes */
+.pay-quote { margin-bottom: 20px; }
+.pay-job { font-size: 16px; color: var(--navy); margin-bottom: 12px; white-space: pre-line; }
+.pay-items { list-style: none; padding: 0; margin: 0 0 4px; border-top: 1px solid #E2E6EC; }
+.pay-items li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid #E2E6EC; font-size: 16px; }
+.pay-price { white-space: nowrap; font-weight: 600; }
+.pay-quote .pay-summary { border-top: 0; margin-bottom: 8px; }
+.pay-left { text-align: left; }
+.pay-notes { font-size: 15px; color: var(--muted); background: #F4F5F7; border-radius: 8px; padding: 10px 12px; margin-top: 12px; white-space: pre-line; }
+.pay-approve { margin-top: 8px; }
+.pay-approved { background: #DCFCE7; color: #15803D; font-weight: 600; border-radius: 8px; padding: 10px 12px; margin-bottom: 16px; }
