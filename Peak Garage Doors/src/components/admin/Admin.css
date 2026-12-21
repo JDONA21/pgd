@@ -334,3 +334,7 @@
 .review-admin-stars span { color: #D1D5DB; }
 /* Text quote: the message, before opening Messages */
 .admin-text-body { white-space: pre-wrap; font-family: inherit; font-size: 15px; background: #F4F5F7; border-radius: 8px; padding: 12px; margin: 10px 0; overflow-wrap: anywhere; }
+/* iPhone Safari draws date boxes wider than their column (the "Valid until" box
+   stuck out past the card). Dropping the built-in look lets width: 100% win. */
+.admin-field input[type="date"] { -webkit-appearance: none; appearance: none; min-width: 0; max-width: 100%; display: block; min-height: 42px; text-align: left; }
+.admin-field input[type="date"]::-webkit-date-and-time-value { text-align: left; }

@@ -14,7 +14,7 @@ import { getQuoteByPayToken, paidTotals } from "#db/queries/payments";
 import { getQuote, setQuoteStatus } from "#db/queries/quotes";
 import { getEstimate, setEstimateStatus } from "#db/queries/estimates";
 import { sendQuoteApprovedAlert } from "#utils/pushAlert";
-import { createQuoteCheckout, getCheckoutSession, stripeEnabled } from "#utils/stripe";
+import { NoFinancingError, createQuoteCheckout, getCheckoutSession, stripeEnabled } from "#utils/stripe";
 import { recordStripePayment } from "#utils/stripePayments";
 import { today } from "../../src/utils/dates.js";
 
@@ -118,6 +118,8 @@ router.get("/:token", async (c) => {
   return c.json({
     ok: true,
     online: stripeEnabled(c.env),
+    // Stripe's public key (safe to share) for the "as low as $X/mo" financing estimate
+    messaging_key: stripeEnabled(c.env) ? c.env.STRIPE_PUBLISHABLE_KEY || null : null,
     quote: publicQuote(quote, await payState(c.env.DB, quote)),
   });
 });
@@ -169,7 +171,8 @@ router.post("/:token/checkout", async (c) => {
 
   // Express: const { option } = req.body
   const body = await c.req.json().catch(() => ({}));
-  const option = body?.option === "full" ? "full" : "deposit";
+  // "financing": "See if you qualify", the full amount with only the financing methods
+  const option = ["full", "financing"].includes(body?.option) ? body.option : "deposit";
   if (option === "deposit" && pay.deposit_due_cents === 0) {
     return c.json({ ok: false, error: "No deposit is due. You can pay the balance instead." }, 400);
   }
@@ -178,15 +181,26 @@ router.post("/:token/checkout", async (c) => {
     const url = await createQuoteCheckout(
       c.env,
       quote,
-      option === "full"
-        ? { kind: "balance", amountCents: pay.balance_cents, paidCents: pay.paid_cents }
-        : { kind: "deposit", amountCents: pay.deposit_due_cents },
+      option === "deposit"
+        ? { kind: "deposit", amountCents: pay.deposit_due_cents }
+        : {
+            kind: "balance",
+            amountCents: pay.balance_cents,
+            paidCents: pay.paid_cents,
+            financingOnly: option === "financing",
+          },
       originOf(c),
       `/pay/${c.req.param("token")}`,
     );
     return c.json({ ok: true, url });
   } catch (err) {
     console.error(err);
+    if (err instanceof NoFinancingError) {
+      return c.json(
+        { ok: false, error: "Financing isn't available for this amount. You can still approve and pay by card, or call us." },
+        400,
+      );
+    }
     return c.json({ ok: false, error: "We couldn't start the payment. Please try again or call us." }, 502);
   }
 });

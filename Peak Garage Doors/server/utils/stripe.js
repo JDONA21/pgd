@@ -4,6 +4,8 @@
 // Settings (Cloudflare secrets, or .dev.vars locally):
 //   STRIPE_SECRET_KEY      sk_test_... while testing, sk_live_... for real payments
 //   STRIPE_WEBHOOK_SECRET  whsec_...  proves payment notices really come from Stripe
+//   STRIPE_PUBLISHABLE_KEY pk_test_... / pk_live_...  (optional, not secret) shows the
+//                          "as low as $X/mo" financing estimate on the quote page
 
 const API = "https://api.stripe.com/v1";
 
@@ -46,6 +48,9 @@ const FINANCING_TYPES = ["affirm", "afterpay_clearpay", "klarna", "zip", "sunbit
 // Never offered, even if someone switches them on in the Stripe dashboard by mistake:
 // Amazon Pay (owner's choice) and ACH bank debits (take days to clear, can bounce).
 const NEVER_OFFERED = ["amazon_pay", "us_bank_account"];
+// "See if you qualify for financing" on the quote page: a checkout with ONLY these,
+// so the customer applies and gets the lender's decision before anything is charged.
+const FINANCING_CHECK_TYPES = ["affirm", "afterpay_clearpay", "klarna", "zip"];
 
 /** What the line on Stripe's page says, per payment kind. */
 const CHECKOUT_TEXT = {
@@ -65,10 +70,12 @@ const CHECKOUT_TEXT = {
  *   kind 'balance'  everything still owed: pay in full, or the rest after a deposit
  *                   (also offers Affirm / Afterpay / Klarna / Zip when they're on in Stripe)
  * `paidCents` is what's already paid (only used for the wording).
+ * `financingOnly` (balance only): offer just Affirm / Afterpay / Klarna / Zip. Used by
+ * "See if you qualify for financing": backing out of the lender's page charges nothing.
  * `payPath` is this site's pay page for the quote (like /pay/abc123), so the customer
  * comes back there; `origin` is this site's address (live site or a preview).
  */
-export async function createQuoteCheckout(env, quote, { kind, amountCents, paidCents = 0 }, origin, payPath) {
+export async function createQuoteCheckout(env, quote, { kind, amountCents, paidCents = 0, financingOnly = false }, origin, payPath) {
   const text = CHECKOUT_TEXT[kind](quote, paidCents);
   const where = quote.customer_address || "Peak Garage Doors";
   const data = {
@@ -97,8 +104,15 @@ export async function createQuoteCheckout(env, quote, { kind, amountCents, paidC
     expires_at: Math.floor(Date.now() / 1000) + 2 * 60 * 60,
     // {CHECKOUT_SESSION_ID} is filled in by Stripe, so our page can check the payment
     success_url: `${origin}${payPath}?status=success&session_id={CHECKOUT_SESSION_ID}`,
-    cancel_url: `${origin}${payPath}?status=canceled`,
+    cancel_url: `${origin}${payPath}?status=${financingOnly ? "financing_canceled" : "canceled"}`,
   };
+  if (financingOnly) {
+    if (kind !== "balance") throw new Error("Financing is only offered on the full amount.");
+    data.excluded_payment_method_types = undefined;
+    data.payment_method_types = [...FINANCING_CHECK_TYPES];
+    data.metadata.financing_check = "1";
+    return createFinancingCheckout(env, data);
+  }
 
   let session;
   try {
@@ -112,6 +126,27 @@ export async function createQuoteCheckout(env, quote, { kind, amountCents, paidC
   }
   if (!session.url) throw new Error("Stripe checkout has no address.");
   return session.url;
+}
+
+// A financing-only checkout. Stripe refuses a method that isn't switched on in the
+// dashboard or doesn't cover this amount (each lender has its own minimum and
+// maximum), and its error names it, so we drop that one and try again with the rest.
+export class NoFinancingError extends Error {}
+async function createFinancingCheckout(env, data) {
+  let types = data.payment_method_types;
+  while (types.length > 0) {
+    try {
+      const session = await stripeRequest(env, "POST", "/checkout/sessions", { ...data, payment_method_types: types });
+      if (!session.url) throw new Error("Stripe checkout has no address.");
+      return session.url;
+    } catch (err) {
+      const refused = types.filter((t) => err.message.includes(t));
+      if (refused.length === 0) throw err;
+      console.error(`Financing checkout without ${refused.join(", ")}:`, err.message);
+      types = types.filter((t) => !refused.includes(t));
+    }
+  }
+  throw new NoFinancingError("No financing option covers this amount.");
 }
 
 /**

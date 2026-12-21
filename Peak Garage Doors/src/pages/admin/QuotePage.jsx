@@ -102,7 +102,9 @@ function QuoteEditor({ quoteId, estimateId }) {
   const [busy, setBusy] = useState(''); // which button is working: 'save', 'send'...
   const [confirm, setConfirm] = useState(''); // 'delete' while asking "are you sure?"
   const [review, setReview] = useState(null); // the email to check before sending: { to, subject, html }
-  const [text, setText] = useState(null); // the text message, ready to open in Messages: { phone, body }
+  // The text message, ready to open in Messages: { phone, body }. A new quote texted
+  // in one tap arrives here through the navigation state after it's saved.
+  const [text, setText] = useState(location.state?.text || null);
   const [showMilitary, setShowMilitary] = useState(false);
   const [error, setError] = useState(location.state?.error || '');
   const [notice, setNotice] = useState(
@@ -254,7 +256,18 @@ function QuoteEditor({ quoteId, estimateId }) {
 
   // Saves any changes, makes the customer's quote link, and shows the text message
   // with an "Open in Messages" button (it sends from your own phone and number).
+  // A new quote is saved first (like Review & send), so it's one tap either way.
   const prepareText = run('text', async () => {
+    if (!saved) {
+      const { quote } = await createQuote(toBody(form));
+      try {
+        const { text: message } = await textQuote(quote.id);
+        navigate(`/admin/quotes/${quote.id}`, { replace: true, state: { text: message } });
+      } catch (err) {
+        navigate(`/admin/quotes/${quote.id}`, { replace: true, state: { error: `Saved as a draft, but not ready to text: ${err.message}` } });
+      }
+      return;
+    }
     if (changed) apply((await saveQuote(saved.id, toBody(form))).quote);
     const { quote, text: message } = await textQuote(saved.id);
     apply(quote);
@@ -527,8 +540,8 @@ function QuoteEditor({ quoteId, estimateId }) {
                 type="button"
                 className="admin-button-light"
                 onClick={prepareText}
-                disabled={!saved || !form.customer_phone || Boolean(busy)}
-                title={!saved ? 'Save the quote first' : form.customer_phone ? '' : "Add the customer's phone to text"}
+                disabled={!form.customer_phone || Boolean(busy)}
+                title={form.customer_phone ? '' : "Add the customer's phone to text"}
               >
                 {busy === 'text' ? 'Getting text ready…' : 'Text quote'}
               </button>

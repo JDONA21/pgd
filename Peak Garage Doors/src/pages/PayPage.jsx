@@ -5,6 +5,7 @@ import { business, phoneHref } from '../data/business.js';
 import { formatMoney } from '../utils/money.js';
 import { formatLongDate } from '../utils/dates.js';
 import { financing } from '../data/financing.js';
+import FinancingEstimate from '../components/FinancingEstimate.jsx';
 import './PayPage.css';
 
 // /pay/:token  The customer's quote page. They see the whole quote, approve it, then
@@ -23,7 +24,7 @@ export default function PayPage() {
   const [info, setInfo] = useState(null); // { online, quote }
   const [paid, setPaid] = useState(null); // { amount_cents, quote } after a payment
   const [loading, setLoading] = useState(true);
-  const [starting, setStarting] = useState(''); // 'deposit' | 'full' while opening Stripe
+  const [starting, setStarting] = useState(''); // 'deposit' | 'full' | 'financing' while opening Stripe
   const [approving, setApproving] = useState(false);
   const [justApproved, setJustApproved] = useState(false);
   const [error, setError] = useState('');
@@ -143,6 +144,11 @@ export default function PayPage() {
           </p>
         )}
         {returned === 'canceled' && <p className="pay-note">Payment canceled. You weren&apos;t charged.</p>}
+        {returned === 'financing_canceled' && (
+          <p className="pay-note">
+            No charge was made. You can try another financing option, or approve below and pay your deposit by card.
+          </p>
+        )}
         <h1>
           {needsApproval ? 'Your quote' : quote.paid_cents > 0 ? 'Pay your balance' : 'Your quote is approved'}
           {quote.first_name ? `, ${quote.first_name}` : ''}
@@ -161,9 +167,30 @@ export default function PayPage() {
               {quote.deposit_cents > 0
                 ? `. A ${quote.deposit_percent}% deposit (${formatMoney(quote.deposit_cents)}) is due upon approval`
                 : ''}
-              . You can pay online on the next step
-              {financing.available ? `, including financing through ${listOr(financing.providers)}` : ''}.
+              . You can pay online on the next step.
             </p>
+
+            {/* Check financing BEFORE approving: the lender decides on its own page, and
+                backing out charges nothing. Finishing pays in full, which approves the quote. */}
+            {financing.available && info.online && (
+              <div className="pay-financing-check">
+                <h2>Want to pay over time?</h2>
+                <FinancingEstimate publishableKey={info.messaging_key} amountCents={quote.balance_cents} />
+                <button
+                  type="button"
+                  className="btn btn-outline-dark pay-button"
+                  onClick={() => pay('financing')}
+                  disabled={Boolean(starting) || approving}
+                >
+                  {starting === 'financing' ? 'Opening secure checkout…' : 'See if you qualify for financing'}
+                </button>
+                <p className="pay-small">
+                  Apply with {listOr(financing.providers)} and get their decision first. You&apos;re not charged unless
+                  you accept their offer. If you do, your quote is approved and paid in full, and you pay the lender
+                  over time. Subject to approval.
+                </p>
+              </div>
+            )}
           </div>
         ) : (
           <>
@@ -203,6 +230,9 @@ export default function PayPage() {
                       ? 'Opening secure checkout…'
                       : `Pay ${formatMoney(quote.balance_cents)} ${quote.paid_cents > 0 ? 'balance' : 'in full'}`}
                   </button>
+                  {financing.available && (
+                    <FinancingEstimate publishableKey={info.messaging_key} amountCents={quote.balance_cents} />
+                  )}
                   {financing.available && (
                     <p className="pay-small pay-financing">
                       Want to pay over time? Choose this option, then pick {listOr(financing.providers)} at checkout.

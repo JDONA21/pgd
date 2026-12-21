@@ -33,3 +33,9 @@ ADMIN_DEV_EMAIL=you@example.com
 # sign-in. Find them in Zero Trust (see the README's Admin section).
 # ACCESS_TEAM_DOMAIN=yourteam
 # ACCESS_AUD=your-application-audience-tag
+
+# ---- Financing estimate on the quote page (optional) ----
+# Stripe's PUBLISHABLE key (pk_test_... / pk_live_..., from Stripe > Developers > API keys).
+# Not a secret: it only lets the quote page show "as low as $X/mo with Affirm/Klarna".
+# Leave it out and the estimate is simply skipped (the financing button still works).
+# STRIPE_PUBLISHABLE_KEY=pk_test_your_key
