@@ -21,7 +21,9 @@ export function renderQuoteText(quote, quoteUrl) {
   }
   if (financing.available) {
     // Same wording rule as financing.js: no rates or monthly amounts
-    lines.push(`Financing available through ${financing.providers.join(", ")} (subject to approval).`);
+    const p = financing.providers;
+    const names = p.length > 1 ? `${p.slice(0, -1).join(", ")} or ${p.at(-1)}` : p[0];
+    lines.push(`Want to pay over time? See if you qualify for financing with ${names} on the same page (subject to approval).`);
   }
   lines.push("", "Questions? Just reply to this text.");
   return lines.join("\n");

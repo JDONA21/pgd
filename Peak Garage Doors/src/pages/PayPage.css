@@ -37,3 +37,8 @@
 .pay-notes { font-size: 15px; color: var(--muted); background: #F4F5F7; border-radius: 8px; padding: 10px 12px; margin-top: 12px; white-space: pre-line; }
 .pay-approve { margin-top: 8px; }
 .pay-approved { background: #DCFCE7; color: #15803D; font-weight: 600; border-radius: 8px; padding: 10px 12px; margin-bottom: 16px; }
+/* "See if you qualify for financing", shown before approving */
+.pay-financing-check { margin-top: 24px; padding-top: 20px; border-top: 1px solid #E2E6EC; }
+.pay-financing-check h2 { font-size: 18px; margin: 0 0 8px; color: var(--navy); }
+.financing-estimate { margin: 8px 0 12px; }
+.financing-estimate:empty { display: none; }
