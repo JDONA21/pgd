@@ -8,8 +8,17 @@ async function request(path, options = {}) {
   } catch {
     throw new Error('Could not reach the server. Check your connection and try again.');
   }
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok || data.ok === false) throw new Error(data.error || 'Something went wrong.');
+  const raw = await res.text().catch(() => '');
+  let data;
+  try {
+    data = JSON.parse(raw);
+  } catch {
+    // Not our normal JSON reply: the server crashed or Cloudflare answered instead.
+    // Show the status and the start of what came back, so the cause can be found.
+    const snippet = raw.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120);
+    throw new Error(`Something went wrong (error ${res.status}${snippet ? `: ${snippet}` : ''}). Please call us.`);
+  }
+  if (!res.ok || data.ok === false) throw new Error(data.error || `Something went wrong (error ${res.status}).`);
   return data;
 }
 

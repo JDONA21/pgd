@@ -30,5 +30,10 @@ app.notFound((c) => c.text("Not found.", 404));
 // Express: app.use((err, req, res, next) => { ... })
 app.onError((err, c) => {
   console.error(err);
+  // The customer quote page shows this text, so a short reason helps find the cause
+  // (no customer details are in these messages: they're code errors).
+  if (c.req.path.startsWith("/api/pay/")) {
+    return c.text(`Server error in ${c.req.method} pay: ${err?.name || "Error"}: ${String(err?.message || "").slice(0, 100)}`, 500);
+  }
   return c.text("Sorry! Something went wrong.", 500);
 });
