@@ -38,7 +38,8 @@ export default function FinancingEstimate({ publishableKey, amountCents }) {
             amount: amountCents,
             currency: 'USD',
             countryCode: 'US',
-            paymentMethodTypes: ['affirm', 'klarna', 'afterpay_clearpay'],
+            // No paymentMethodTypes: Stripe's 2026-09-30 API dropped that option, and
+            // without it the lenders switched on in the Stripe dashboard are used.
           });
         element.mount(box.current);
       })

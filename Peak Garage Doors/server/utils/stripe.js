@@ -109,7 +109,9 @@ export async function createQuoteCheckout(env, quote, { kind, amountCents, paidC
   if (financingOnly) {
     if (kind !== "balance") throw new Error("Financing is only offered on the full amount.");
     data.excluded_payment_method_types = undefined;
-    data.payment_method_types = [...FINANCING_CHECK_TYPES];
+    // Stripe API 2026-09-30 replaced payment_method_types with this. It quietly drops
+    // any lender that isn't switched on or doesn't cover this amount.
+    data.allowed_payment_method_types = [...FINANCING_CHECK_TYPES];
     data.metadata.financing_check = "1";
     return createFinancingCheckout(env, data);
   }
@@ -128,25 +130,27 @@ export async function createQuoteCheckout(env, quote, { kind, amountCents, paidC
   return session.url;
 }
 
-// A financing-only checkout. Stripe refuses a method that isn't switched on in the
-// dashboard or doesn't cover this amount (each lender has its own minimum and
-// maximum), and its error names it, so we drop that one and try again with the rest.
+// A financing-only checkout. Stripe keeps only the lenders that work for this
+// amount (each has its own minimum and maximum) and lists them in the reply's
+// payment_method_types. None left, or Stripe refusing for lack of a usable
+// method, means financing isn't available for this quote.
 export class NoFinancingError extends Error {}
 async function createFinancingCheckout(env, data) {
-  let types = data.payment_method_types;
-  while (types.length > 0) {
-    try {
-      const session = await stripeRequest(env, "POST", "/checkout/sessions", { ...data, payment_method_types: types });
-      if (!session.url) throw new Error("Stripe checkout has no address.");
-      return session.url;
-    } catch (err) {
-      const refused = types.filter((t) => err.message.includes(t));
-      if (refused.length === 0) throw err;
-      console.error(`Financing checkout without ${refused.join(", ")}:`, err.message);
-      types = types.filter((t) => !refused.includes(t));
+  let session;
+  try {
+    session = await stripeRequest(env, "POST", "/checkout/sessions", data);
+  } catch (err) {
+    if (/\(400\).*payment method/i.test(err.message)) {
+      console.error("Financing checkout refused:", err.message);
+      throw new NoFinancingError("No financing option covers this amount.");
     }
+    throw err;
   }
-  throw new NoFinancingError("No financing option covers this amount.");
+  if (Array.isArray(session.payment_method_types) && session.payment_method_types.length === 0) {
+    throw new NoFinancingError("No financing option covers this amount.");
+  }
+  if (!session.url) throw new Error("Stripe checkout has no address.");
+  return session.url;
 }
 
 /**
